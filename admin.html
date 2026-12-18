@@ -31,6 +31,8 @@
   .l5{background:var(--ol);border:1px dashed var(--o);padding:2px 8px;font-weight:700;color:var(--o);letter-spacing:2px}
   .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .hint{color:var(--mu);font-size:13px}
+  .tx{margin-bottom:14px}.tx label{display:block;font-size:13px;color:#555;margin-bottom:4px}.tx textarea{width:100%;border:1px solid var(--bd);border-radius:2px;padding:9px 12px;font-size:15px;font-family:inherit;resize:vertical}
+  .tabs{overflow-x:auto}.tabs button{white-space:nowrap}
   .demo{background:#fffbe6;border-bottom:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
   .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;display:none;z-index:9}
 </style>
@@ -44,7 +46,7 @@
     <div style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password"><button id="go" style="white-space:nowrap">登入</button></div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="texts" id="tabT">網站文字</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -57,6 +59,7 @@ function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2200); }
 
+var TEXT_DEFS = [["logo", "943", "左上角圓形標誌裡的字（建議 3 個字以內）"], ["shopName", "943貓砂工廠直營", "店名（最上面大字）"], ["tagline", "工廠出貨・全台免運・匯款／貨到付款", "店名下面的小字"], ["badge1", "工廠直營", "右上角標籤 1（空白＝不顯示）"], ["badge2", "全館免運", "右上角標籤 2（空白＝不顯示）"], ["notice", "", "公告（顯示在最上面的橘色公告列，空白＝不顯示）"], ["oldTitle", "舊客快速訂購", "舊客區塊的標題"], ["oldHint", "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "舊客區塊的說明文字"], ["accountPlaceholder", "請輸入蝦皮帳號", "帳號輸入框的提示字"], ["namePlaceholder", "收件人姓名", "姓名輸入框的提示字"], ["remarkLabel", "配送備註（例：管理室代收、有人收貨、幾點後配送）", "結帳頁備註欄的說明"], ["transferHint", "送出訂單後，匯款完成再回來填帳號末5碼。", "結帳頁選匯款時的提醒"], ["codHint", "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "結帳頁選貨到付款時的提醒"], ["lineTitle", "加入 943 官方 LINE", "完成頁 LINE 區塊的標題"], ["lineHint", "出貨通知、訂單問題和優惠活動都在這裡。", "完成頁 LINE 區塊的說明"], ["lineButton", "加入官方 LINE 好友", "完成頁 LINE 按鈕上的字"]];
 var DEMO = { pending: [
   { id: '261218WAB3K7Q2', account: 'abc123', note: '無上樓管理室代收，礦(量)x60、20松x1', name: '9王小明', phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', kg: 80, qty: 4, amount: 1073, fee: '', pay: '匯款', status: '已填末5碼，可出貨', last5: '12345', canShip: true, date: '2026/12/19', time: '2026/12/18 21:40', copyText: '【943官網訂單】\n訂單編號：261218WAB3K7Q2\n付款方式：匯款（已付款，末5碼 12345）' },
   { id: '261218WCD9P2M4', account: 'newbuyer', note: '有人收貨，20松x2', name: '9陳小華', phone: '0922333444', address: '830高雄市鳳山區範例街8號', kg: 40, qty: 2, amount: 568, fee: '貨到+30', pay: '貨到付款', status: '貨到付款', canShip: true, last5: '', date: '2026/12/19', time: '2026/12/18 21:45', copyText: '【943官網訂單】\n訂單編號：261218WCD9P2M4\n付款方式：貨到付款' },
@@ -67,6 +70,11 @@ function call(fn, args) {
     if (IS_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e.message || e); }); r[fn].apply(r, args); return; }
     if (API_URL) { fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (j) { j.ok ? ok(j.data) : bad(j.error); }, function () { bad('連線失敗'); }); return; }
     setTimeout(function () {
+      if (fn === 'adminGetTexts' || fn === 'adminSaveTexts') {
+        var cur = {}; try { cur = JSON.parse(localStorage.getItem('t943') || '{}') || {}; } catch (e) { }
+        if (fn === 'adminSaveTexts') { cur = args[1]; try { localStorage.setItem('t943', JSON.stringify(cur)); } catch (e) { } }
+        return ok(TEXT_DEFS.map(function (d) { return { key: d[0], value: cur.hasOwnProperty(d[0]) ? cur[d[0]] : d[1], label: d[2], def: d[1] }; }));
+      }
       if (fn === 'adminAction') {
         var i = DEMO.pending.findIndex(function (o) { return o.id === args[1]; }), o = DEMO.pending[i];
         if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
@@ -82,7 +90,8 @@ function render() {
   var d = A.data;
   var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), wait: d.pending.filter(function (o) { return !o.canShip; }), shipped: d.shipped };
   $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
-  ['R', 'W', 'S'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'W', 'S', 'T'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  if (A.tab === 'texts') return renderTexts();
   var rows = groups[A.tab], live = A.tab !== 'shipped';
   var empty = { ready: '目前沒有可出貨的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
   $('list').innerHTML = (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單，還不算完成。確定已經收到款，可以按「收款完成」讓它變成可出貨。</div>' : '') +
@@ -101,6 +110,28 @@ function render() {
         (o.canShip ? '<button data-a="ship" data-id="' + id + '">出貨</button>' : '') +
         '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
+}
+// ---- 網站文字 ----
+function renderTexts() {
+  if (!A.texts) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetTexts', [A.pw]).then(function (t) { A.texts = t; if (A.tab === 'texts') renderTexts(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  $('list').innerHTML = '<div class="card"><div class="hint" style="margin-bottom:12px">改完按最下面的「儲存」，前台大約 5 分鐘內更新。標籤和公告留空白就不顯示。</div>' +
+    A.texts.map(function (t) {
+      return '<div class="tx"><label>' + esc(t.label) + '</label><textarea rows="' + (t.value.length > 30 ? 2 : 1) + '" data-k="' + esc(t.key) + '">' + esc(t.value) + '</textarea></div>';
+    }).join('') + '<div class="act"><button id="txSave">儲存</button><button class="ghost" id="txReset">全部還原成預設</button></div></div>';
+  $('txSave').onclick = function () { saveTexts(false); };
+  $('txReset').onclick = function () { saveTexts(true); };
+}
+function saveTexts(reset) {
+  var o = {};
+  if (reset) A.texts.forEach(function (t) { o[t.key] = t.def; });
+  else [].forEach.call(document.querySelectorAll('#list textarea'), function (el) { o[el.dataset.k] = el.value.replace(/[\r\n]+/g, ' ').trim(); });
+  var b = $('txSave'); b.disabled = true;
+  call('adminSaveTexts', [A.pw, o]).then(function (t) { A.texts = t; renderTexts(); toast(reset ? '已還原成預設文字' : '已儲存，前台約 5 分鐘內更新'); })
+    .catch(function (e) { b.disabled = false; toast(String(e)); });
 }
 function load() {
   return call('adminList', [A.pw]).then(function (d) { A.data = d; $('login').style.display = 'none'; $('app').style.display = 'block'; $('reload').style.display = ''; render(); });

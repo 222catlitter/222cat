@@ -85,6 +85,8 @@
   .done .ok{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:36px;line-height:64px;margin:0 auto 12px}
   .bank{background:var(--ol);border:1px dashed var(--o);padding:12px;border-radius:4px;text-align:left;margin:12px 0;font-size:14px;line-height:1.8}
   .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;z-index:99;display:none;max-width:80%;text-align:center}
+  .notice{background:#fff4f1;border-bottom:1px solid #ffd0c2;color:#d73211;font-size:14px;padding:8px 12px;text-align:center}
+  .logo{overflow:hidden;white-space:nowrap}
   .demo{background:#fffbe6;border:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -111,24 +113,25 @@
 </head>
 <body>
 <div id="demo" class="demo" style="display:none">預覽模式：資料是假的，下單不會真的送出。接上 Apps Script 後才會連到你的試算表。<a href="admin.html">看後台預覽</a></div>
+<div id="notice" class="notice" data-t="notice" style="display:none"></div>
 <header>
   <div class="hd">
-    <div class="logo">943</div>
-    <div class="shop"><h1 id="shopName">943貓砂工廠直營</h1><small>工廠出貨・全台免運・匯款／貨到付款</small></div>
-    <div class="badges"><span class="badge">工廠直營</span><span class="badge">全館免運</span></div>
+    <div class="logo" data-t="logo">943</div>
+    <div class="shop"><h1 id="shopName" data-t="shopName">943貓砂工廠直營</h1><small data-t="tagline">工廠出貨・全台免運・匯款／貨到付款</small></div>
+    <div class="badges"><span class="badge" data-t="badge1">工廠直營</span><span class="badge" data-t="badge2">全館免運</span></div>
   </div>
 </header>
 
 <main>
   <div id="pending"></div>
   <section class="card">
-    <div class="ttl">舊客快速訂購</div>
+    <div class="ttl" data-t="oldTitle">舊客快速訂購</div>
     <div class="search">
-      <input id="q" placeholder="請輸入蝦皮帳號" autocomplete="off" autocapitalize="off" enterkeyhint="search">
-      <input id="qn" placeholder="收件人姓名" autocomplete="off" style="display:none">
+      <input id="q" data-tp="accountPlaceholder" placeholder="請輸入蝦皮帳號" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+      <input id="qn" data-tp="namePlaceholder" placeholder="收件人姓名" autocomplete="off" style="display:none">
       <button class="btn" id="qBtn">帶入</button>
     </div>
-    <div class="hint" id="qHint">輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。</div>
+    <div class="hint" id="qHint" data-t="oldHint">輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。</div>
     <div id="matches"></div>
   </section>
 
@@ -153,7 +156,7 @@
       <div class="lbl">手機號碼 <span class="req">*</span></div><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
       <div class="hint" id="phoneHint" style="display:none;color:#ee4d2d">上次留的是蝦皮轉接電話，官網出貨打不通，請填你的手機號碼。</div>
       <div class="lbl">收件地址 <span class="req">*</span></div><input id="address" autocomplete="street-address" placeholder="含郵遞區號、縣市、區、路名門牌、樓層">
-      <div class="lbl">配送備註（例：管理室代收、有人收貨、幾點後配送）</div>
+      <div class="lbl" data-t="remarkLabel">配送備註（例：管理室代收、有人收貨、幾點後配送）</div>
       <textarea id="remark" rows="2"></textarea>
     </div>
 
@@ -170,9 +173,9 @@
       </div>
       <div id="bankBox" style="display:none">
         <div class="bank" id="bankInfo"></div>
-        <div class="hint">送出訂單後，匯款完成再回來填帳號末5碼。</div>
+        <div class="hint" data-t="transferHint">送出訂單後，匯款完成再回來填帳號末5碼。</div>
       </div>
-      <div class="hint" id="codHint" style="display:none">貨到付款每張訂單加收 $30，貨到時請將款項交給司機。</div>
+      <div class="hint" id="codHint" data-t="codHint" style="display:none">貨到付款每張訂單加收 $30，貨到時請將款項交給司機。</div>
     </div>
   </div>
 </div>
@@ -201,7 +204,8 @@ function post(fn, args) {
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw j.error; return j.data; }, function (e) { throw (e && e.message) || '連線失敗，請再試一次'; });
 }
-var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '' };
+var TEXT_DEFAULTS = {"logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
+var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '', texts: TEXT_DEFAULTS };
 
 // ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
 function api(fn, arg) {
@@ -226,7 +230,7 @@ var DEMO = {
       '金額：$' + o.total, '收件人：' + o.name, '電話：' + o.phone, '地址：' + o.address, '蝦皮帳號：' + o.account, '備註：' + (o.remark || '無'), '商品：']
       .concat(o.items.map(function (it) { var p = prod(it.code); return '・' + p.name + ' x ' + it.qty + p.unit; })).join('\n');
   },
-  getStoreData: function () { return { shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR', bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: [
+  getStoreData: function () { var tx = null; try { tx = JSON.parse(localStorage.getItem('t943') || 'null'); } catch (e) { } return { texts: tx, shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR', bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: [
     { code: '20松', name: '台灣松木砂 20公斤', category: '松木砂', kg: 20, unit: '包', price: 269, desc: '自家工廠生產｜無漂白木屑砂｜免運' },
     { code: '大(量)', name: '活性炭大球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
     { code: '礦(量)', name: '活性炭小球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
@@ -254,6 +258,18 @@ var DEMO = {
 
 var ICON = { '松木砂': ['🌲', '#f3ead9'], '礦砂': ['🪨', '#eceff1'], '豆腐砂': ['🍶', '#fdf5e6'] };
 function $(id) { return document.getElementById(id); }
+// 套用後台設定的文字（data-t＝內容、data-tp＝輸入框提示字；空白的標籤、公告就隱藏）
+function applyTexts(t) {
+  S.texts = Object.assign({}, TEXT_DEFAULTS, t || {});
+  [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+    var k = el.dataset.t, v = S.texts[k];
+    el.textContent = v;
+    if (k === 'badge1' || k === 'badge2' || k === 'notice') el.style.display = v ? '' : 'none';
+  });
+  [].forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.placeholder = S.texts[el.dataset.tp]; });
+  var logo = document.querySelector('.logo'); logo.style.fontSize = S.texts.logo.length > 3 ? '11px' : '15px';
+  document.title = S.texts.shopName + '｜線上訂購';
+}
 function imgFail(el) { el.replaceWith(document.createTextNode(el.dataset.f || '')); } // 圖片載不到就退回圖示
 function money(n) { return '$' + Number(n).toLocaleString(); }
 function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2400); }
@@ -264,7 +280,7 @@ function init() {
   if (!IS_GAS && !API_URL) $('demo').style.display = 'block';
   api('getStoreData').then(function (d) {
     S.products = d.products; S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
-    if (d.shopName) $('shopName').textContent = d.shopName;
+    applyTexts(d.texts);
     $('qn').style.display = S.requireName ? '' : 'none';
     var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
     S.cat = cats[0];
@@ -410,8 +426,8 @@ function showDone(o) {
   } else {
     h += '<div class="step"><h4><i>' + (++n) + '</i>貨到付款</h4>收貨時請準備 <b style="color:#ee4d2d">' + money(o.total) + '</b>（含貨到付款手續費 ' + money(S.codFee) + '）</div>';
   }
-  if (S.lineUrl) h += '<div class="step"><h4><i>' + (++n) + '</i>加入 943 官方 LINE</h4><div class="hint" style="margin:0 0 8px">出貨通知、訂單問題和優惠活動都在這裡。</div>' +
-    '<a class="line-btn' + (ready ? ' pulse' : '') + '" href="' + esc(S.lineUrl) + '" target="_blank" rel="noopener">加入官方 LINE 好友</a></div>';
+  if (S.lineUrl) h += '<div class="step"><h4><i>' + (++n) + '</i>' + esc(S.texts.lineTitle) + '</h4><div class="hint" style="margin:0 0 8px">' + esc(S.texts.lineHint) + '</div>' +
+    '<a class="line-btn' + (ready ? ' pulse' : '') + '" href="' + esc(S.lineUrl) + '" target="_blank" rel="noopener">' + esc(S.texts.lineButton) + '</a></div>';
   h += '</div><button class="btn ghost" style="width:100%" onclick="finish()">' + (ready ? '完成，繼續購物' : '稍後再填，先繼續購物') + '</button>';
   $('doneBox').innerHTML = h;
   $('doneSheet').classList.add('on');
