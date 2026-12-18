@@ -4,7 +4,11 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>943貓砂工廠直營｜線上訂購</title>
+<title>貓砂工廠｜線上訂購</title>
+<meta property="og:title" content="貓砂工廠｜線上訂購">
+<meta property="og:description" content="工廠出貨，全台免運，匯款或貨到付款都可以。">
+<meta name="description" content="工廠出貨，全台免運，匯款或貨到付款都可以。">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="A cat litter shop ordering page in an orange marketplace style. Shoppers pick pine, mineral or tofu litter by tab, adjust quantities, look up their previous order by name, phone or account to refill details, and check out by bank transfer or cash on delivery.">
 
 <style>
@@ -112,7 +116,7 @@
 </style>
 </head>
 <body>
-<div id="demo" class="demo" style="display:none">預覽模式：資料是假的，下單不會真的送出。接上 Apps Script 後才會連到你的試算表。<a href="admin.html">看後台預覽</a></div>
+<div id="demo" class="demo" style="display:none"></div>
 <div id="notice" class="notice" data-t="notice" style="display:none"></div>
 <header>
   <div class="hd">
@@ -270,6 +274,7 @@ function $(id) { return document.getElementById(id); }
 // 套用後台設定的文字（data-t＝內容、data-tp＝輸入框提示字；空白的標籤、公告就隱藏）
 function applyTexts(t) {
   S.texts = Object.assign({}, TEXT_DEFAULTS, t || {});
+  if (S.texts.shopName) document.title = S.texts.shopName + '｜線上訂購';
   [].forEach.call(document.querySelectorAll('[data-t]'), function (el) {
     var k = el.dataset.t, v = S.texts[k];
     el.textContent = v;
@@ -286,7 +291,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function store(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p943') || 'null'); if (v === null) localStorage.removeItem('p943'); else localStorage.setItem('p943', JSON.stringify(v)); } catch (e) { } return null; }
 
 function init() {
-  if (!IS_GAS && !API_URL) $('demo').style.display = 'block';
+  if (!IS_GAS && !API_URL) { $('demo').innerHTML = '預覽模式：資料是假的，下單不會真的送出。<a href="admin.html">看後台預覽</a>'; $('demo').style.display = 'block'; }
   api('getStoreData').then(function (d) {
     S.products = d.products; S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
     applyTexts(d.texts);
