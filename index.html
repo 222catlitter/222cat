@@ -202,7 +202,7 @@
 
 <script>
 // 放在 GitHub Pages 等外部網址時，這裡填 Apps Script 部署網址（…/exec）；放在 Apps Script 裡或預覽時留空
-var API_URL = '';
+var API_URL = 'https://script.google.com/macros/s/AKfycbwRbbHnCjFnja7GEtvWBXE98kyEhWlBwkbrHoTWQT-ik_4-Ocdo8a3ZOwtKRu5xVeK4Ww/exec';
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 function post(fn, args) {
   return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })

@@ -60,7 +60,7 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
-var API_URL = ''; // 放在 GitHub Pages 時填 Apps Script 部署網址（…/exec）
+var API_URL = 'https://script.google.com/macros/s/AKfycbwRbbHnCjFnja7GEtvWBXE98kyEhWlBwkbrHoTWQT-ik_4-Ocdo8a3ZOwtKRu5xVeK4Ww/exec'; // 放在 GitHub Pages 時填 Apps Script 部署網址（…/exec）
 var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 var A = { pw: '', tab: 'ready', data: { pending: [], shipped: [] } };
 function $(id) { return document.getElementById(id); }
