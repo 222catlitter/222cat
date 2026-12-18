@@ -122,7 +122,7 @@
   <div class="hd">
     <div class="logo" data-t="logo">943</div>
     <div class="shop"><h1 id="shopName" data-t="shopName">943貓砂工廠直營</h1><small data-t="tagline">工廠出貨・全台免運・匯款／貨到付款</small></div>
-    <div class="badges"><span class="badge" data-t="badge1">工廠直營</span><span class="badge" data-t="badge2">全館免運</span></div>
+    <div class="badges"><span class="badge" data-t="badge1">工廠直營</span><span class="badge" data-t="badge2">全館免運</span><span class="badge" id="stf" style="display:none"></span></div>
   </div>
 </header>
 
@@ -235,12 +235,14 @@ var DEMO = {
       '金額：$' + o.total, '收件人：' + o.name, '電話：' + o.phone, '地址：' + o.address, '蝦皮帳號：' + o.account, '備註：' + (o.remark || '無'), '商品：']
       .concat(o.items.map(function (it) { var p = prod(it.code); return '・' + p.name + ' x ' + it.qty + p.unit; })).join('\n');
   },
-  getStoreData: function () {
+  getStoreData: function (q) {
+    var st = demoGet('f943', []).filter(function (x) { return x.on !== false && x.code === String(q && q.staff || '').toUpperCase(); })[0];
     var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
       return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, desc: p.desc || '', intro: p.intro || '',
         img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
     });
-    return { texts: demoGet('t943', null), shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
+    if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) p.price = Number(st.prices[p.code]); });
+    return { staff: st ? { code: st.code, name: st.name } : null, texts: demoGet('t943', null), shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
       bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: prods };
   },
   lookupCustomer: function (q) {
@@ -288,12 +290,13 @@ function imgFail(el) { el.replaceWith(document.createTextNode(el.dataset.f || ''
 function money(n) { return '$' + Number(n).toLocaleString(); }
 function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2400); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function store(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p943') || 'null'); if (v === null) localStorage.removeItem('p943'); else localStorage.setItem('p943', JSON.stringify(v)); } catch (e) { } return null; }
+function store(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('o943') || 'null'); if (v === null) localStorage.removeItem('o943'); else localStorage.setItem('o943', JSON.stringify(v)); } catch (e) { } return null; }
 
 function init() {
   if (!IS_GAS && !API_URL) { $('demo').innerHTML = '預覽模式：資料是假的，下單不會真的送出。<a href="admin.html">看後台預覽</a>'; $('demo').style.display = 'block'; }
-  api('getStoreData').then(function (d) {
-    S.products = d.products; S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
+  try { var qs = /[?&]s=([A-Za-z0-9_-]{1,20})/.exec(location.search); S.staff = (qs ? qs[1] : localStorage.getItem('s943') || '').toUpperCase(); } catch (e) { S.staff = ''; }
+  loadStore().then(function (d) {
+    S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
     applyTexts(d.texts);
     $('qn').style.display = S.requireName ? '' : 'none';
     var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
@@ -341,6 +344,21 @@ function prod(c) { return S.products.filter(function (p) { return p.code === c; 
 function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += p.price * S.cart[k]; }); return t; }
 
 // ---- 舊客：用蝦皮帳號帶入完整資料 ----
+// 讀商品（帶員工代碼 → 拿到該員工的專屬價格）；員工連結失效就回到官網價
+function loadStore() {
+  return api('getStoreData', { staff: S.staff || '' }).then(function (d) {
+    S.products = d.products;
+    S.staff = d.staff ? d.staff.code : '';
+    try { if (S.staff) localStorage.setItem('s943', S.staff); else localStorage.removeItem('s943'); } catch (e) { }
+    var el = $('stf'); el.textContent = d.staff ? '服務專員：' + d.staff.name : ''; el.style.display = d.staff ? '' : 'none';
+    return d;
+  });
+}
+// 這個帳號綁定的員工跟目前不同 → 換成該員工的價格
+function switchStaff(code) {
+  S.staff = code || '';
+  return loadStore().then(function () { render(); if ($('checkout').classList.contains('on')) { renderLines(); quote(); } });
+}
 function lookup() {
   var acc = $('q').value.trim(), nm = $('qn').value.trim();
   if (!acc) return toast('請輸入蝦皮帳號');
@@ -354,6 +372,10 @@ function lookup() {
       if (r.isNew && nm) $('name').value = nm;
       return;
     }
+    if (r.staff && r.staff !== S.staff) { switchStaff(r.staff).then(function () { fill(r); }, function () { fill(r); }); return; }
+    fill(r);
+  }).catch(function (e) { b.disabled = false; b.textContent = '帶入'; toast('查詢失敗：' + e); });
+  function fill(r) {
     S.cart = {};
     r.items.forEach(function (it) { if (prod(it.code)) S.cart[it.code] = it.qty; });
     $('name').value = r.name; $('phone').value = r.phone || ''; $('address').value = r.address; $('remark').value = r.remark || '';
@@ -366,7 +388,7 @@ function lookup() {
       '<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="openCheckout()">照上次再買一次</button><button class="btn ghost" onclick="clearOld()">清除</button></div></div>';
     var first = r.items[0] && prod(r.items[0].code); if (first) S.cat = first.category;
     render(); toast('已帶入上次的資料');
-  }).catch(function (e) { b.disabled = false; b.textContent = '帶入'; toast('查詢失敗：' + e); });
+  }
 }
 function clearOld() {
   ['q', 'qn', 'name', 'phone', 'address', 'remark', 'account'].forEach(function (id) { $(id).value = ''; });
@@ -397,7 +419,7 @@ function quote() {
   S.fees = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 }; showFees();
   if (!addr && !S.coupon) return;
   var id = (S.qid = (S.qid || 0) + 1);
-  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '' }).then(function (f) {
+  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' }).then(function (f) {
     if (id !== S.qid) return;
     S.fees = f; showFees();
     if (S.coupon) {
@@ -422,7 +444,7 @@ function showFees() {
 
 function submit() {
   var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    remark: $('remark').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '' };
+    remark: $('remark').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' };
   if (!o.account) return toast('請填寫蝦皮帳號');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
@@ -431,6 +453,7 @@ function submit() {
   var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中';
   api('submitOrder', o).then(function (r) {
     b.disabled = false; b.textContent = '送出訂單';
+    if (r.repriced) { switchStaff(r.staff).then(function () { toast('已換成這個帳號的專屬價格，請確認金額後再送出一次'); }); return; }
     closeSheet(); S.cart = {}; S.coupon = ''; $('coupon').value = ''; $('cpMsg').textContent = ''; render();
     var rec = { orderId: r.orderId, token: r.token, total: r.total, payment: r.payment, bank: r.bank, shipDate: r.shipDate, last5: '',
       remoteNote: r.fees && r.fees.isRemote ? r.fees.remoteNote : '' };
