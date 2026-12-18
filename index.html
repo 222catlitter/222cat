@@ -163,6 +163,11 @@
     <div class="card">
       <div class="ttl">訂購商品</div>
       <div id="lines"></div>
+      <div style="margin-top:8px"><a href="javascript:void 0" id="cpToggle" style="color:#ee4d2d;font-size:13px">有優惠券代碼？</a></div>
+      <div id="cpBox" style="display:none;margin-top:8px">
+        <div class="search"><input id="coupon" placeholder="輸入優惠券代碼" autocomplete="off" autocapitalize="characters"><button class="btn ghost" id="cpBtn">套用</button></div>
+        <div class="hint" id="cpMsg"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -215,14 +220,10 @@ function api(fn, arg) {
     setTimeout(function () { try { ok(DEMO[fn](arg)); } catch (e) { bad(e.message); } }, 400);
   });
 }
-var SHOPEE_IMG = 'https://down-tw.img.susercontent.com/file/';
-var DEMO_IMG = {
-  '20松': [SHOPEE_IMG + 'tw-11134207-23030-jllt08kchkov90.webp'],
-  '礦(量)': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp', [SHOPEE_IMG + 'tw-11134207-7rasb-m5jldyhmi4aeab.webp', SHOPEE_IMG + 'c2d3e827c3c8dbfd9e3e6625301f6036.webp']],
-  '大(量)': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp', [SHOPEE_IMG + 'tw-11134207-7rasb-m5jldyhmi4aeab.webp', SHOPEE_IMG + 'c2d3e827c3c8dbfd9e3e6625301f6036.webp']],
-  '無塵': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp'],
-  '7號': ['https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png']
-};
+var DEMO_PRODUCTS = [{"on": true, "code": "20松", "name": "台灣松木砂 20公斤", "category": "松木砂", "kg": 20, "unit": "包", "price": 269, "desc": "自家工廠生產｜無漂白木屑砂｜免運", "intro": "台灣松木砂 20公斤\n・自家工廠生產\n・無漂白木屑砂\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-23030-jllt08kchkov90.webp", "imgs": ""}, {"on": true, "code": "大(量)", "name": "活性炭大球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭大球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "礦(量)", "name": "活性炭小球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭小球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "大球", "name": "活性炭大球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 360, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭大球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "礦砂", "name": "活性炭小球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 350, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭小球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "無塵", "name": "5號無塵砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 740, "desc": "免運", "intro": "5號無塵砂 20公斤\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": ""}, {"on": true, "code": "7號", "name": "7號薰衣草沸石砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 620, "desc": "免運", "intro": "7號薰衣草沸石砂 20公斤\n・免運", "img": "https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png", "imgs": ""}, {"on": true, "code": "A奶", "name": "A級條型豆腐砂 奶香 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 奶香 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "A綠", "name": "A級條型豆腐砂 綠茶 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 綠茶 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "B奶量", "name": "B級奶香豆腐砂 量販 10公斤", "category": "豆腐砂", "kg": 10, "unit": "包", "price": 450, "desc": "量販包｜免運", "intro": "B級奶香豆腐砂 量販 10公斤\n・量販包\n・免運", "img": "", "imgs": ""}];
+var DEMO_COUPONS = [{"code": "CAT50", "type": "折抵金額", "value": 50, "min": 500, "expire": "", "limit": "", "used": 0, "on": true, "note": "範例：滿 500 折 50"}];
+function demoGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } }
+function demoSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 var DEMO = {
   last: null,
   text: function (o, last5) {
@@ -230,26 +231,34 @@ var DEMO = {
       '金額：$' + o.total, '收件人：' + o.name, '電話：' + o.phone, '地址：' + o.address, '蝦皮帳號：' + o.account, '備註：' + (o.remark || '無'), '商品：']
       .concat(o.items.map(function (it) { var p = prod(it.code); return '・' + p.name + ' x ' + it.qty + p.unit; })).join('\n');
   },
-  getStoreData: function () { var tx = null; try { tx = JSON.parse(localStorage.getItem('t943') || 'null'); } catch (e) { } return { texts: tx, shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR', bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: [
-    { code: '20松', name: '台灣松木砂 20公斤', category: '松木砂', kg: 20, unit: '包', price: 269, desc: '自家工廠生產｜無漂白木屑砂｜免運' },
-    { code: '大(量)', name: '活性炭大球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
-    { code: '礦(量)', name: '活性炭小球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
-    { code: '大球', name: '活性炭大球砂 4包裝 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 360, desc: '5公斤x4 小包裝｜免運' },
-    { code: '礦砂', name: '活性炭小球砂 4包裝 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 350, desc: '5公斤x4 小包裝｜免運' },
-    { code: '無塵', name: '5號無塵砂 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 740, desc: '免運' },
-    { code: '7號', name: '7號薰衣草沸石砂 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 620, desc: '免運' },
-    { code: 'A奶', name: 'A級條型豆腐砂 奶香 20公斤', category: '豆腐砂', kg: 20, unit: '箱', price: 760, desc: '可沖馬桶｜免運' },
-    { code: 'A綠', name: 'A級條型豆腐砂 綠茶 20公斤', category: '豆腐砂', kg: 20, unit: '箱', price: 760, desc: '可沖馬桶｜免運' },
-    { code: 'B奶量', name: 'B級奶香豆腐砂 量販 10公斤', category: '豆腐砂', kg: 10, unit: '包', price: 450, desc: '量販包｜免運' }].map(function (p) { p.intro = p.name + '\n・' + p.desc.split('｜').join('\n・') + '\n（範例介紹，正式內容在「官網商品」分頁的「商品介紹」欄改）'; var im = DEMO_IMG[p.code] || []; p.img = im[0] || ''; p.imgs = im[1] || []; return p; }) }; },
+  getStoreData: function () {
+    var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
+      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, desc: p.desc || '', intro: p.intro || '',
+        img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
+    });
+    return { texts: demoGet('t943', null), shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
+      bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: prods };
+  },
   lookupCustomer: function (q) {
     if (!q.account || q.account.length < 3) return { found: false, message: '請輸入蝦皮帳號' };
     if (!q.name) return { found: false, message: '請輸入收件人姓名' };
     if (/new/i.test(q.account)) return { found: false, isNew: true, message: '這個帳號還沒有訂購紀錄。這次下單後會幫你記住，下次輸入帳號就直接帶入。' };
     return { found: true, name: q.name, phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', remark: '無上樓管理室代收', items: [{ code: '礦(量)', qty: 3 }, { code: '20松', qty: 1 }], lastDate: '2026/12/10' };
   },
-  quoteFees: function (q) { var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || ''); return { cod: q.payment === '貨到付款' ? 30 : 0, remote: 0, isRemote: remote, remoteNote: remote ? '偏遠地區需另補運費，客服會跟你聯絡' : '' }; },
+  quoteFees: function (q) {
+    var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || '');
+    var f = { cod: q.payment === '貨到付款' ? 30 : 0, remote: 0, isRemote: remote, remoteNote: remote ? '偏遠地區需另補運費，客服會跟你聯絡' : '' };
+    if (q.coupon) {
+      var goods = cartTotal(), code = q.coupon.trim().toUpperCase();
+      var c = demoGet('c943', DEMO_COUPONS).filter(function (x) { return x.on !== false && String(x.code).toUpperCase() === code; })[0];
+      if (!c) { f.couponOk = false; f.couponMsg = '查無這張優惠券，請確認代碼'; }
+      else if (goods < (Number(c.min) || 0)) { f.couponOk = false; f.couponMsg = '商品金額滿 $' + c.min + ' 才能使用這張優惠券'; }
+      else { var d = c.type === '折扣％' ? Math.round(goods * c.value / 100) : Number(c.value); d = Math.min(d, goods); f.couponOk = true; f.discount = d; f.couponCode = c.code; f.couponMsg = '已套用優惠券 ' + c.code + '，折 $' + d; }
+    }
+    return f;
+  },
   submitOrder: function (o) {
-    var f = DEMO.quoteFees(o), t = cartTotal() + f.cod;
+    var f = DEMO.quoteFees(o), t = cartTotal() + f.cod - (f.discount || 0);
     var r = { ok: true, orderId: '261218WDEMO123', token: 'demo', total: t, fees: f, shipDate: '2026/12/19', payment: o.payment, bank: o.payment === '匯款' ? S.bank : null };
     DEMO.last = Object.assign({}, o, r); r.copyText = DEMO.text(DEMO.last); return r;
   },
@@ -302,6 +311,9 @@ function init() {
     quote();
   };
   $('address').addEventListener('change', quote);
+  $('cpToggle').onclick = function () { $('cpBox').style.display = 'block'; $('cpToggle').style.display = 'none'; $('coupon').focus(); };
+  $('cpBtn').onclick = applyCoupon;
+  $('coupon').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyCoupon(); });
 }
 
 function render() {
@@ -376,24 +388,36 @@ function renderLines() {
 function cartItems() { return Object.keys(S.cart).map(function (k) { return { code: k, qty: S.cart[k] }; }); }
 function quote() {
   if (!$('checkout').classList.contains('on')) return;
-  var base = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 };
   var addr = $('address').value.trim();
-  S.fees = base; showFees();
-  if (!addr) return;
+  S.fees = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 }; showFees();
+  if (!addr && !S.coupon) return;
   var id = (S.qid = (S.qid || 0) + 1);
-  api('quoteFees', { address: addr, payment: S.payment, items: cartItems() }).then(function (f) { if (id === S.qid) { S.fees = f; showFees(); } }).catch(function () { });
+  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '' }).then(function (f) {
+    if (id !== S.qid) return;
+    S.fees = f; showFees();
+    if (S.coupon) {
+      $('cpMsg').textContent = f.couponMsg || ''; $('cpMsg').style.color = f.couponOk ? '#26aa99' : '#ee4d2d';
+      if (!f.couponOk) S.coupon = '';
+    }
+  }).catch(function () { });
+}
+function applyCoupon() {
+  var v = $('coupon').value.trim();
+  if (!v) { S.coupon = ''; $('cpMsg').textContent = ''; return quote(); }
+  S.coupon = v; $('cpMsg').textContent = '檢查中…'; $('cpMsg').style.color = '#757575'; quote();
 }
 function showFees() {
   var f = S.fees || { cod: 0, remote: 0 }, h = '';
+  if (f.discount) h += '<div class="line"><span style="color:#26aa99">優惠券 ' + esc(f.couponCode || '') + '</span><span style="color:#26aa99">−' + money(f.discount) + '</span></div>';
   if (f.cod) h += '<div class="line"><span>貨到付款手續費</span><span>' + money(f.cod) + '</span></div>';
   if (f.isRemote) h += '<div class="line"><span style="color:#ee4d2d">' + esc(f.remoteNote) + '</span><span style="white-space:nowrap;padding-left:8px">' + (f.remote ? money(f.remote) : '另計') + '</span></div>';
   if ($('feeLines')) $('feeLines').innerHTML = h;
-  $('total2').textContent = money(cartTotal() + (f.cod || 0) + (f.remote || 0));
+  $('total2').textContent = money(cartTotal() - (f.discount || 0) + (f.cod || 0) + (f.remote || 0));
 }
 
 function submit() {
   var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    remark: $('remark').value.trim(), payment: S.payment, items: cartItems() };
+    remark: $('remark').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '' };
   if (!o.account) return toast('請填寫蝦皮帳號');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
@@ -402,7 +426,7 @@ function submit() {
   var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中';
   api('submitOrder', o).then(function (r) {
     b.disabled = false; b.textContent = '送出訂單';
-    closeSheet(); S.cart = {}; render();
+    closeSheet(); S.cart = {}; S.coupon = ''; $('coupon').value = ''; $('cpMsg').textContent = ''; render();
     var rec = { orderId: r.orderId, token: r.token, total: r.total, payment: r.payment, bank: r.bank, shipDate: r.shipDate, last5: '',
       remoteNote: r.fees && r.fees.isRemote ? r.fees.remoteNote : '' };
     store(rec); showDone(rec);

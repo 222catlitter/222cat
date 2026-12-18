@@ -31,6 +31,14 @@
   .l5{background:var(--ol);border:1px dashed var(--o);padding:2px 8px;font-weight:700;color:var(--o);letter-spacing:2px}
   .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .hint{color:var(--mu);font-size:13px}
+  .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px;margin-top:8px}
+  .g label,.f label{display:block;font-size:12px;color:#757575;margin-bottom:2px}
+  .g input,.g select,.f textarea,.f input{width:100%;border:1px solid var(--bd);border-radius:2px;padding:8px 10px;font-size:15px;font-family:inherit;background:#fff}
+  .f{margin-top:8px}.wide{grid-column:1/-1}
+  .sw{display:flex;align-items:center;gap:6px;font-size:14px}.sw input{width:18px;height:18px}
+  .off{opacity:.55}
+  details summary{cursor:pointer;color:var(--o);font-size:13px;margin-top:10px}
+  .savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px;display:flex;gap:8px;margin:0 -10px;z-index:4}
   .tx{margin-bottom:14px}.tx label{display:block;font-size:13px;color:#555;margin-bottom:4px}.tx textarea{width:100%;border:1px solid var(--bd);border-radius:2px;padding:9px 12px;font-size:15px;font-family:inherit;resize:vertical}
   .tabs{overflow-x:auto}.tabs button{white-space:nowrap}
   .demo{background:#fffbe6;border-bottom:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
@@ -46,7 +54,7 @@
     <div style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password"><button id="go" style="white-space:nowrap">登入</button></div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="texts" id="tabT">網站文字</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -60,6 +68,10 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2200); }
 
 var TEXT_DEFS = [["logo", "943", "左上角圓形標誌裡的字（建議 3 個字以內）"], ["shopName", "943貓砂工廠直營", "店名（最上面大字）"], ["tagline", "工廠出貨・全台免運・匯款／貨到付款", "店名下面的小字"], ["badge1", "工廠直營", "右上角標籤 1（空白＝不顯示）"], ["badge2", "全館免運", "右上角標籤 2（空白＝不顯示）"], ["notice", "", "公告（顯示在最上面的橘色公告列，空白＝不顯示）"], ["oldTitle", "舊客快速訂購", "舊客區塊的標題"], ["oldHint", "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "舊客區塊的說明文字"], ["accountPlaceholder", "請輸入蝦皮帳號", "帳號輸入框的提示字"], ["namePlaceholder", "收件人姓名", "姓名輸入框的提示字"], ["remarkLabel", "配送備註（例：管理室代收、有人收貨、幾點後配送）", "結帳頁備註欄的說明"], ["transferHint", "送出訂單後，匯款完成再回來填帳號末5碼。", "結帳頁選匯款時的提醒"], ["codHint", "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "結帳頁選貨到付款時的提醒"], ["lineTitle", "加入 943 官方 LINE", "完成頁 LINE 區塊的標題"], ["lineHint", "出貨通知、訂單問題和優惠活動都在這裡。", "完成頁 LINE 區塊的說明"], ["lineButton", "加入官方 LINE 好友", "完成頁 LINE 按鈕上的字"]];
+var DEMO_PRODUCTS = [{"on": true, "code": "20松", "name": "台灣松木砂 20公斤", "category": "松木砂", "kg": 20, "unit": "包", "price": 269, "desc": "自家工廠生產｜無漂白木屑砂｜免運", "intro": "台灣松木砂 20公斤\n・自家工廠生產\n・無漂白木屑砂\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-23030-jllt08kchkov90.webp", "imgs": ""}, {"on": true, "code": "大(量)", "name": "活性炭大球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭大球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "礦(量)", "name": "活性炭小球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭小球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "大球", "name": "活性炭大球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 360, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭大球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "礦砂", "name": "活性炭小球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 350, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭小球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "無塵", "name": "5號無塵砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 740, "desc": "免運", "intro": "5號無塵砂 20公斤\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": ""}, {"on": true, "code": "7號", "name": "7號薰衣草沸石砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 620, "desc": "免運", "intro": "7號薰衣草沸石砂 20公斤\n・免運", "img": "https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png", "imgs": ""}, {"on": true, "code": "A奶", "name": "A級條型豆腐砂 奶香 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 奶香 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "A綠", "name": "A級條型豆腐砂 綠茶 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 綠茶 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "B奶量", "name": "B級奶香豆腐砂 量販 10公斤", "category": "豆腐砂", "kg": 10, "unit": "包", "price": 450, "desc": "量販包｜免運", "intro": "B級奶香豆腐砂 量販 10公斤\n・量販包\n・免運", "img": "", "imgs": ""}];
+var DEMO_COUPONS = [{"code": "CAT50", "type": "折抵金額", "value": 50, "min": 500, "expire": "", "limit": "", "used": 0, "on": true, "note": "範例：滿 500 折 50"}];
+function demoGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } }
+function demoSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 var DEMO = { pending: [
   { id: '261218WAB3K7Q2', account: 'abc123', note: '無上樓管理室代收，礦(量)x60、20松x1', name: '9王小明', phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', kg: 80, qty: 4, amount: 1073, fee: '', pay: '匯款', status: '已填末5碼，可出貨', last5: '12345', canShip: true, date: '2026/12/19', time: '2026/12/18 21:40', copyText: '【943官網訂單】\n訂單編號：261218WAB3K7Q2\n付款方式：匯款（已付款，末5碼 12345）' },
   { id: '261218WCD9P2M4', account: 'newbuyer', note: '有人收貨，20松x2', name: '9陳小華', phone: '0922333444', address: '830高雄市鳳山區範例街8號', kg: 40, qty: 2, amount: 568, fee: '貨到+30', pay: '貨到付款', status: '貨到付款', canShip: true, last5: '', date: '2026/12/19', time: '2026/12/18 21:45', copyText: '【943官網訂單】\n訂單編號：261218WCD9P2M4\n付款方式：貨到付款' },
@@ -75,6 +87,10 @@ function call(fn, args) {
         if (fn === 'adminSaveTexts') { cur = args[1]; try { localStorage.setItem('t943', JSON.stringify(cur)); } catch (e) { } }
         return ok(TEXT_DEFS.map(function (d) { return { key: d[0], value: cur.hasOwnProperty(d[0]) ? cur[d[0]] : d[1], label: d[2], def: d[1] }; }));
       }
+      if (fn === 'adminGetProducts') return ok(demoGet('p943', DEMO_PRODUCTS));
+      if (fn === 'adminSaveProducts') { demoSet('p943', args[1]); return ok(args[1]); }
+      if (fn === 'adminGetCoupons') return ok(demoGet('c943', DEMO_COUPONS));
+      if (fn === 'adminSaveCoupons') { args[1].forEach(function (c) { c.code = String(c.code).toUpperCase(); c.used = c.used || 0; }); demoSet('c943', args[1]); return ok(args[1]); }
       if (fn === 'adminAction') {
         var i = DEMO.pending.findIndex(function (o) { return o.id === args[1]; }), o = DEMO.pending[i];
         if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
@@ -90,8 +106,10 @@ function render() {
   var d = A.data;
   var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), wait: d.pending.filter(function (o) { return !o.canShip; }), shipped: d.shipped };
   $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
-  ['R', 'W', 'S', 'T'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'W', 'S', 'G', 'C', 'T'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   if (A.tab === 'texts') return renderTexts();
+  if (A.tab === 'goods') return renderGoods();
+  if (A.tab === 'coupons') return renderCoupons();
   var rows = groups[A.tab], live = A.tab !== 'shipped';
   var empty = { ready: '目前沒有可出貨的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
   $('list').innerHTML = (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單，還不算完成。確定已經收到款，可以按「收款完成」讓它變成可出貨。</div>' : '') +
@@ -111,6 +129,84 @@ function render() {
         '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
 }
+// ---- 商品 ----
+function fld(label, key, val, type, cls) {
+  return '<div class="' + (cls || '') + '"><label>' + label + '</label><input data-k="' + key + '" value="' + esc(val) + '"' + (type ? ' type="' + type + '" inputmode="numeric"' : '') + '></div>';
+}
+function renderGoods() {
+  if (!A.goods) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetProducts', [A.pw]).then(function (t) { A.goods = t; if (A.tab === 'goods') renderGoods(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  $('list').innerHTML = '<div class="card hint">改完按最下面的「儲存商品」，前台約 5 分鐘內更新。取消「上架」的商品客人看不到。<br>「代碼」會寫進訂單備註（例：礦(量)x40），已經在賣的商品請不要改代碼。</div>' +
+    A.goods.map(function (p, i) {
+      return '<div class="card gp' + (p.on === false ? ' off' : '') + '" data-i="' + i + '"><div class="top"><span class="id">' + esc(p.name || '新商品') + '</span>' +
+        '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (p.on === false ? '' : ' checked') + '>上架</label></div>' +
+        '<div class="g">' + fld('品名', 'name', p.name, '', 'wide') + fld('單價（元）', 'price', p.price, 'number') + fld('代碼', 'code', p.code) + fld('分類', 'category', p.category) +
+        fld('每單位公斤', 'kg', p.kg, 'number') + fld('單位（包／箱）', 'unit', p.unit) + fld('一行說明（用｜分隔）', 'desc', p.desc, '', 'wide') + '</div>' +
+        '<details><summary>商品介紹與圖片</summary>' +
+        '<div class="f"><label>商品介紹（可換行）</label><textarea rows="4" data-k="intro">' + esc(p.intro) + '</textarea></div>' +
+        '<div class="f"><label>主圖網址</label><input data-k="img" value="' + esc(p.img) + '"></div>' +
+        '<div class="f"><label>介紹圖片網址（一行一張）</label><textarea rows="3" data-k="imgs">' + esc(p.imgs) + '</textarea></div>' +
+        '<div class="act"><button class="ghost" data-del="' + i + '">刪除這個商品</button></div></details></div>';
+    }).join('') + '<div class="savebar"><button id="gSave">儲存商品</button><button class="ghost" id="gAdd">＋ 新增商品</button></div>';
+  $('gSave').onclick = saveGoods;
+  $('gAdd').onclick = function () { A.goods = readGoods(); A.goods.push({ on: true, code: '', name: '', category: '', kg: 20, unit: '包', price: '', desc: '免運', intro: '', img: '', imgs: '' }); renderGoods(); window.scrollTo(0, document.body.scrollHeight); };
+  [].forEach.call(document.querySelectorAll('[data-del]'), function (b) { b.onclick = function () { A.goods = readGoods(); A.goods.splice(Number(b.dataset.del), 1); renderGoods(); toast('已從清單移除，按「儲存商品」才會生效'); }; });
+}
+function readCards(sel) {
+  return [].map.call(document.querySelectorAll(sel), function (card) {
+    var o = {};
+    [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+    return o;
+  });
+}
+function readGoods() { return readCards('.gp').map(function (p) { p.kg = Number(p.kg) || 20; p.price = p.price === '' ? '' : Number(p.price); return p; }); }
+function saveGoods() {
+  var list = readGoods(), bad = list.filter(function (p) { return !p.code || !p.name || !(p.price > 0); })[0];
+  if (bad) return toast('每個商品都要有代碼、品名和大於 0 的價格');
+  $('gSave').disabled = true;
+  call('adminSaveProducts', [A.pw, list]).then(function (t) { A.goods = t; renderGoods(); toast('商品已儲存，前台約 5 分鐘內更新'); }).catch(function (e) { $('gSave').disabled = false; toast(String(e)); });
+}
+
+// ---- 優惠券 ----
+function renderCoupons() {
+  if (!A.coupons) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetCoupons', [A.pw]).then(function (t) { A.coupons = t; if (A.tab === 'coupons') renderCoupons(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  $('list').innerHTML = '<div class="card hint">客人在結帳頁點「有優惠券代碼？」輸入代碼才會折價，沒輸入的人看不到優惠。<br>折抵金額＝直接減多少元。折扣％＝減商品金額的百分之幾，填 10 就是打九折。優惠只折商品金額，不折運費。</div>' +
+    (A.coupons.length ? '' : '<div class="card hint">還沒有優惠券，按下面的「＋ 新增優惠券」。</div>') +
+    A.coupons.map(function (c, i) {
+      return '<div class="card cp' + (c.on === false ? ' off' : '') + '"><div class="top"><span class="id">' + esc(c.code || '新優惠券') + '</span><span class="st">已用 ' + (c.used || 0) + ' 次</span>' +
+        '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (c.on === false ? '' : ' checked') + '>啟用</label></div>' +
+        '<div class="g">' + fld('代碼（英文數字）', 'code', c.code) +
+        '<div><label>類型</label><select data-k="type"><option' + (c.type === '折扣％' ? '' : ' selected') + '>折抵金額</option><option' + (c.type === '折扣％' ? ' selected' : '') + '>折扣％</option></select></div>' +
+        fld('數值', 'value', c.value, 'number') + fld('最低消費（元）', 'min', c.min || 0, 'number') +
+        '<div><label>到期日（空白＝不限）</label><input type="date" data-k="expire" value="' + esc(String(c.expire || '').replace(/\//g, '-')) + '"></div>' +
+        fld('可用次數（空白＝不限）', 'limit', c.limit === '' || c.limit == null ? '' : c.limit, 'number') + fld('備註（客人看不到）', 'note', c.note || '', '', 'wide') + '</div>' +
+        '<input type="hidden" data-k="used" value="' + (c.used || 0) + '">' +
+        '<div class="act"><button class="ghost" data-cdel="' + i + '">刪除</button></div></div>';
+    }).join('') + '<div class="savebar"><button id="cSave">儲存優惠券</button><button class="ghost" id="cAdd">＋ 新增優惠券</button></div>';
+  $('cSave').onclick = saveCoupons;
+  $('cAdd').onclick = function () { A.coupons = readCoupons(); A.coupons.push({ code: '', type: '折抵金額', value: '', min: 0, expire: '', limit: '', used: 0, on: true, note: '' }); renderCoupons(); window.scrollTo(0, document.body.scrollHeight); };
+  [].forEach.call(document.querySelectorAll('[data-cdel]'), function (b) { b.onclick = function () { A.coupons = readCoupons(); A.coupons.splice(Number(b.dataset.cdel), 1); renderCoupons(); toast('已從清單移除，按「儲存優惠券」才會生效'); }; });
+}
+function readCoupons() {
+  return readCards('.cp').map(function (c) {
+    c.value = c.value === '' ? '' : Number(c.value); c.min = Number(c.min) || 0; c.limit = c.limit === '' ? '' : Number(c.limit);
+    c.used = Number(c.used) || 0; c.expire = String(c.expire || '').replace(/-/g, '/'); return c;
+  });
+}
+function saveCoupons() {
+  var list = readCoupons(), bad = list.filter(function (c) { return !/^[A-Za-z0-9_-]{3,20}$/.test(c.code) || !(c.value > 0); })[0];
+  if (bad) return toast('代碼要 3 到 20 個英文或數字，數值要大於 0');
+  $('cSave').disabled = true;
+  call('adminSaveCoupons', [A.pw, list]).then(function (t) { A.coupons = t; renderCoupons(); toast('優惠券已儲存'); }).catch(function (e) { $('cSave').disabled = false; toast(String(e)); });
+}
+
 // ---- 網站文字 ----
 function renderTexts() {
   if (!A.texts) {
@@ -141,7 +237,7 @@ $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go'
 $('reload').onclick = function () { load().then(function () { toast('已更新'); }).catch(function (e) { toast(String(e)); }); };
 document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; render(); } };
 $('list').onclick = function (e) {
-  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  var b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.a) return;
   var id = b.dataset.id, a = b.dataset.a;
   if (a === 'copy') {
     var o = A.data.pending.filter(function (x) { return x.id === id; })[0];
