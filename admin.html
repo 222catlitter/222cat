@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>943貓砂官網｜後台</title>
+<style>
+  :root{--o:#ee4d2d;--ol:#fff4f1;--bd:#e8e8e8;--mu:#757575;--ok:#26aa99}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f5f5f5;color:#222;font-size:15px}
+  header{background:linear-gradient(-180deg,#f53d2d,#f63);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:18px;flex:1}
+  main{max-width:900px;margin:0 auto;padding:10px}
+  .card{background:#fff;border-radius:4px;padding:14px;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  input{border:1px solid var(--bd);border-radius:2px;padding:10px 12px;font-size:16px;width:100%}
+  button{font-family:inherit;cursor:pointer;border-radius:2px;font-size:14px;padding:9px 14px;border:1px solid var(--o);background:var(--o);color:#fff}
+  button.ghost{background:#fff;color:var(--o)}
+  button.ok{background:var(--ok);border-color:var(--ok)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .tabs{display:flex;background:#fff;margin-bottom:10px;border-bottom:1px solid var(--bd)}
+  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:#555;padding:12px;font-size:15px;border-radius:0}
+  .tabs button.on{color:var(--o);border-color:var(--o);font-weight:700}
+  .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .id{font-weight:700}
+  .st{font-size:12px;padding:2px 8px;border-radius:10px;background:#eee;color:#555}
+  .st.wait{background:#fff1b8;color:#8a6d00}.st.rep{background:#ffd8bf;color:#ad2102}.st.paid{background:#d9f7be;color:#237804}.st.cod{background:#e6f4ff;color:#0958d9}
+  .amt{margin-left:auto;color:var(--o);font-weight:700;font-size:17px}
+  .row{font-size:14px;line-height:1.7;color:#333}
+  .row b{color:var(--mu);font-weight:400;display:inline-block;width:4.5em}
+  .l5{background:var(--ol);border:1px dashed var(--o);padding:2px 8px;font-weight:700;color:var(--o);letter-spacing:2px}
+  .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .hint{color:var(--mu);font-size:13px}
+  .demo{background:#fffbe6;border-bottom:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" style="display:none">預覽模式：資料是假的。<a href="index.html">回前台</a></div>
+<header><h1>943官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
+<main>
+  <div class="card" id="login">
+    <div style="margin-bottom:8px">請輸入後台密碼</div>
+    <div style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password"><button id="go" style="white-space:nowrap">登入</button></div>
+  </div>
+  <div id="app" style="display:none">
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button></div>
+    <div id="list"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+var API_URL = ''; // 放在 GitHub Pages 時填 Apps Script 部署網址（…/exec）
+var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+var A = { pw: '', tab: 'ready', data: { pending: [], shipped: [] } };
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2200); }
+
+var DEMO = { pending: [
+  { id: '261218WAB3K7Q2', account: 'abc123', note: '無上樓管理室代收，礦(量)x60、20松x1', name: '9王小明', phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', kg: 80, qty: 4, amount: 1073, fee: '', pay: '匯款', status: '已填末5碼，可出貨', last5: '12345', canShip: true, date: '2026/12/19', time: '2026/12/18 21:40', copyText: '【943官網訂單】\n訂單編號：261218WAB3K7Q2\n付款方式：匯款（已付款，末5碼 12345）' },
+  { id: '261218WCD9P2M4', account: 'newbuyer', note: '有人收貨，20松x2', name: '9陳小華', phone: '0922333444', address: '830高雄市鳳山區範例街8號', kg: 40, qty: 2, amount: 568, fee: '貨到+30', pay: '貨到付款', status: '貨到付款', canShip: true, last5: '', date: '2026/12/19', time: '2026/12/18 21:45', copyText: '【943官網訂單】\n訂單編號：261218WCD9P2M4\n付款方式：貨到付款' },
+  { id: '261218WEF5T8N6', account: 'catlover88', note: '放門口，無塵x20', name: '9林小美', phone: '0933555666', address: '710臺南市永康區範例路20號', kg: 20, qty: 1, amount: 740, fee: '', pay: '匯款', status: '待匯款', last5: '', date: '2026/12/19', time: '2026/12/18 21:50', copyText: '' }
+], shipped: [] };
+function call(fn, args) {
+  return new Promise(function (ok, bad) {
+    if (IS_GAS) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e.message || e); }); r[fn].apply(r, args); return; }
+    if (API_URL) { fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); }).then(function (j) { j.ok ? ok(j.data) : bad(j.error); }, function () { bad('連線失敗'); }); return; }
+    setTimeout(function () {
+      if (fn === 'adminAction') {
+        var i = DEMO.pending.findIndex(function (o) { return o.id === args[1]; }), o = DEMO.pending[i];
+        if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
+        else { o.status = args[2] === 'paid' ? '已收款' : (o.pay === '匯款' ? '待匯款' : '貨到付款'); o.canShip = args[2] === 'paid' || o.pay === '貨到付款' || !!o.last5; }
+      }
+      ok(JSON.parse(JSON.stringify(DEMO)));
+    }, 300);
+  });
+}
+
+function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
+function render() {
+  var d = A.data;
+  var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), wait: d.pending.filter(function (o) { return !o.canShip; }), shipped: d.shipped };
+  $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
+  ['R', 'W', 'S'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  var rows = groups[A.tab], live = A.tab !== 'shipped';
+  var empty = { ready: '目前沒有可出貨的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
+  $('list').innerHTML = (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單，還不算完成。確定已經收到款，可以按「收款完成」讓它變成可出貨。</div>' : '') +
+    (rows.length ? rows.map(function (o) {
+    var paid = o.status === '已收款', cod = o.pay === '貨到付款', id = esc(o.id);
+    return '<div class="card"><div class="top"><span class="id">' + id + '</span><span class="st ' + stClass(o.status) + '">' + esc(o.status) + '</span>' +
+      '<span class="amt">$' + esc(o.amount) + '</span></div>' +
+      '<div class="row"><b>付款</b>' + esc(o.pay) + (o.fee ? '（' + esc(o.fee) + '）' : '') + (o.last5 ? '　末5碼 <span class="l5">' + esc(o.last5) + '</span>' : '') + '</div>' +
+      '<div class="row"><b>收件人</b>' + esc(o.name) + '　' + esc(o.phone) + '</div>' +
+      '<div class="row"><b>地址</b>' + esc(o.address) + '</div>' +
+      '<div class="row"><b>帳號</b>' + esc(o.account) + '</div>' +
+      '<div class="row"><b>備註商品</b>' + esc(o.note) + '（' + esc(o.kg) + ' 公斤 / ' + esc(o.qty) + ' 件）</div>' +
+      '<div class="row hint">下單 ' + esc(o.time) + '　出貨日 ' + esc(o.date) + (o.shipped ? '　已出貨 ' + esc(o.shipped) : '') + '</div>' +
+      (live ? '<div class="act">' +
+        (cod ? '' : (paid ? '<button class="ghost" data-a="unpaid" data-id="' + id + '">取消收款</button>' : '<button class="ok" data-a="paid" data-id="' + id + '">收款完成</button>')) +
+        (o.canShip ? '<button data-a="ship" data-id="' + id + '">出貨</button>' : '') +
+        '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
+  }).join('') : '<div class="card hint">' + empty + '</div>');
+}
+function load() {
+  return call('adminList', [A.pw]).then(function (d) { A.data = d; $('login').style.display = 'none'; $('app').style.display = 'block'; $('reload').style.display = ''; render(); });
+}
+$('go').onclick = function () { A.pw = $('pw').value; load().catch(function (e) { toast(String(e)); }); };
+$('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
+$('reload').onclick = function () { load().then(function () { toast('已更新'); }).catch(function (e) { toast(String(e)); }); };
+document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; render(); } };
+$('list').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  var id = b.dataset.id, a = b.dataset.a;
+  if (a === 'copy') {
+    var o = A.data.pending.filter(function (x) { return x.id === id; })[0];
+    if (navigator.clipboard) navigator.clipboard.writeText(o.copyText).then(function () { toast('已複製'); }, function () { toast('複製失敗'); });
+    return;
+  }
+  b.disabled = true;
+  call('adminAction', [A.pw, id, a]).then(function (d) { A.data = d; render(); toast(a === 'ship' ? '已搬到「貓砂官網出貨」' : a === 'paid' ? '已標記收款完成' : '已取消收款'); })
+    .catch(function (e) { b.disabled = false; toast(String(e)); });
+};
+if (!IS_GAS && !API_URL) { $('demo').style.display = 'block'; $('pw').value = 'demo'; }
+</script>
+</body>
+</html>

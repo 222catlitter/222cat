@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>943貓砂工廠直營｜線上訂購</title>
+<meta name="claude:search" content="A cat litter shop ordering page in an orange marketplace style. Shoppers pick pine, mineral or tofu litter by tab, adjust quantities, look up their previous order by name, phone or account to refill details, and check out by bank transfer or cash on delivery.">
+
+<style>
+  :root{--o:#ee4d2d;--o2:#ff7337;--ol:#fff4f1;--bd:#e8e8e8;--tx:#222;--mu:#757575;--bg:#f5f5f5;--ok:#26aa99}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;padding-bottom:84px}
+  header{background:linear-gradient(-180deg,#f53d2d,#f63);color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .hd{display:flex;align-items:center;gap:10px;max-width:960px;margin:0 auto}
+  .logo{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--o);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  .shop h1{margin:0;font-size:18px;font-weight:700}
+  .shop small{opacity:.9;font-size:12px}
+  .badges{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .badge{border:1px solid rgba(255,255,255,.7);border-radius:2px;font-size:11px;padding:2px 6px;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:10px}
+  .card{background:#fff;border-radius:4px;padding:14px;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .ttl{font-size:16px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+  .ttl:before{content:"";width:4px;height:16px;background:var(--o);border-radius:2px}
+  .search{display:flex;gap:8px;flex-wrap:wrap}.search input{flex:1 1 140px}
+  .steps{text-align:left;margin:12px 0}.step{background:#fff;border:1px solid var(--bd);border-radius:4px;padding:12px;margin-bottom:8px}.step h4{margin:0 0 8px;font-size:15px}.step h4 i{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--o);color:#fff;font-style:normal;font-size:13px;margin-right:6px}
+  .copybox{white-space:pre-wrap;background:#fafafa;border:1px solid var(--bd);padding:10px;font-size:13px;line-height:1.6;border-radius:2px;margin-bottom:8px;user-select:all}
+  .pulse{animation:pu 1s ease-in-out infinite}@keyframes pu{50%{box-shadow:0 0 0 8px rgba(238,77,45,.25)}}
+  .pend{background:var(--ol);border:1px solid var(--o);color:var(--o);padding:10px 12px;border-radius:4px;margin-bottom:10px;cursor:pointer;font-size:14px}
+  input,textarea{width:100%;border:1px solid var(--bd);border-radius:2px;padding:10px 12px;font-size:16px;font-family:inherit;outline:none;background:#fff}
+  input:focus,textarea:focus{border-color:var(--o)}
+  button{font-family:inherit;cursor:pointer}
+  .btn{background:var(--o);color:#fff;border:0;border-radius:2px;padding:10px 18px;font-size:15px;white-space:nowrap}
+  .btn:active{background:#d73211}.btn:disabled{opacity:.5}
+  .btn.ghost{background:var(--ol);color:var(--o);border:1px solid var(--o)}
+  .hint{color:var(--mu);font-size:13px;margin-top:6px}
+  .match{border:1px solid var(--o);background:var(--ol);border-radius:4px;padding:10px 12px;margin-top:10px;cursor:pointer}
+  .match b{color:var(--o)}
+  .match .row{font-size:13px;color:#555;margin-top:3px}
+  .tabs{display:flex;gap:0;background:#fff;position:sticky;top:70px;z-index:10;border-bottom:1px solid var(--bd);margin:0 -10px 10px;padding:0 10px;overflow-x:auto}
+  .tab{flex:1;min-width:80px;padding:12px 8px;text-align:center;border:0;background:none;font-size:15px;color:#555;border-bottom:2px solid transparent}
+  .tab.on{color:var(--o);border-color:var(--o);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+  .p{background:#fff;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;border:1px solid transparent;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .p.sel{border-color:var(--o)}
+  .pic{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:44px;position:relative}
+  .pic .kg{position:absolute;left:6px;top:6px;background:var(--o);color:#fff;font-size:11px;padding:1px 5px;border-radius:2px}
+  .pic .free{position:absolute;right:0;bottom:0;background:var(--ok);color:#fff;font-size:11px;padding:2px 6px}
+  .pi{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .pn{font-size:14px;line-height:1.3;height:2.6em;overflow:hidden}
+  .pd{font-size:11px;color:var(--mu)}
+  .pr{color:var(--o);font-size:18px;font-weight:600}.pr small{font-size:12px}
+  .qty{display:flex;align-items:center;border:1px solid var(--bd);border-radius:2px;width:max-content;margin-top:auto}
+  .qty button{width:34px;height:32px;border:0;background:#fff;font-size:18px;color:#555}
+  .qty input{width:42px;height:32px;border:0;border-left:1px solid var(--bd);border-right:1px solid var(--bd);text-align:center;padding:0;font-size:15px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);z-index:30;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .bar .sum{margin-left:auto;text-align:right;font-size:13px;color:#555}
+  .bar .sum b{color:var(--o);font-size:20px}
+  .bar .btn{padding:12px 22px;font-size:16px}
+  .cartIco{position:relative;font-size:26px}
+  .cartIco i{position:absolute;top:-4px;right:-10px;background:var(--o);color:#fff;font-style:normal;font-size:11px;border-radius:10px;padding:0 5px;border:1px solid #fff}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .sheet.on{display:flex}
+  .panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:10px 10px 0 0;padding-bottom:90px}
+  .panel .top{background:#fff;padding:14px;display:flex;align-items:center;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--bd)}
+  .panel .top h2{margin:0;font-size:17px;flex:1;text-align:center}
+  .x{border:0;background:none;font-size:24px;color:#555;width:32px}
+  .addr{border-top:3px solid;border-image:repeating-linear-gradient(45deg,#6fa6d6,#6fa6d6 33px,transparent 0,transparent 41px,#f18d9b 0,#f18d9b 74px,transparent 0,transparent 82px) 1}
+  .lbl{font-size:13px;color:#555;margin:10px 0 4px}
+  .lbl .req{color:var(--o)}
+  .line{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px dashed #eee}
+  .line:last-child{border:0}
+  .pay{display:flex;gap:8px}
+  .pay label{flex:1;border:1px solid var(--bd);border-radius:2px;padding:12px;text-align:center;background:#fff;position:relative}
+  .pay input{display:none}
+  .pay label.on{border-color:var(--o);color:var(--o)}
+  .pay label.on:after{content:"✓";position:absolute;right:0;bottom:0;background:var(--o);color:#fff;font-size:10px;padding:0 4px}
+  .lock{font-size:13px;background:#fafafa;border:1px solid var(--bd);padding:10px 12px;border-radius:2px;color:#333}
+  .lock a{color:var(--o);margin-left:6px;font-size:12px;text-decoration:none}
+  .foot{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;z-index:60;pointer-events:none}
+  .foot .in{pointer-events:auto;width:100%;max-width:640px;background:#fff;border-top:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .foot .in .sum{margin-left:auto;text-align:right}
+  .foot .in .sum b{color:var(--o);font-size:20px}
+  .done{text-align:center;padding:30px 16px}
+  .done .ok{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:36px;line-height:64px;margin:0 auto 12px}
+  .bank{background:var(--ol);border:1px dashed var(--o);padding:12px;border-radius:4px;text-align:left;margin:12px 0;font-size:14px;line-height:1.8}
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;z-index:99;display:none;max-width:80%;text-align:center}
+  .demo{background:#fffbe6;border:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .pp .hero{aspect-ratio:1/1;max-height:60vh;width:100%;display:flex;align-items:center;justify-content:center;font-size:120px;position:relative}
+  .pp .hero .free{position:absolute;left:0;bottom:0;background:var(--ok);color:#fff;font-size:13px;padding:4px 10px}
+  .pp .price{background:linear-gradient(90deg,#ee4d2d,#ff7337);color:#fff;padding:12px 14px;display:flex;align-items:baseline;gap:8px}
+  .pp .price b{font-size:28px}.pp .price span{font-size:13px;opacity:.9}
+  .pp h3{font-size:17px;margin:0 0 6px;line-height:1.4}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{border:1px solid var(--o);color:var(--o);font-size:12px;padding:1px 6px;border-radius:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--bd);background:#fff;padding:8px 10px;font-size:14px;border-radius:2px;position:relative}
+  .chip.on{border-color:var(--o);color:var(--o)}
+  .chip.on:after{content:"✓";position:absolute;right:0;bottom:0;background:var(--o);color:#fff;font-size:9px;padding:0 3px}
+  .spec{display:grid;grid-template-columns:6em 1fr;gap:8px 10px;font-size:14px}.spec dt{color:var(--mu)}.spec dd{margin:0}
+  .intro{white-space:pre-line;font-size:15px;line-height:1.8}
+  .ppbar{display:flex;gap:0}.ppbar .btn{flex:1;padding:14px 0;font-size:16px;border-radius:0}
+  .p .pic,.p .pn{cursor:pointer}
+  .dimg{display:block;width:100%;margin-top:10px;border-radius:4px}
+  .pic img,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .line-btn{display:block;text-align:center;background:#06c755;color:#fff;border-radius:2px;padding:14px;font-size:16px;text-decoration:none;font-weight:700}
+  @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.tabs{top:70px}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" style="display:none">預覽模式：資料是假的，下單不會真的送出。接上 Apps Script 後才會連到你的試算表。<a href="admin.html">看後台預覽</a></div>
+<header>
+  <div class="hd">
+    <div class="logo">943</div>
+    <div class="shop"><h1 id="shopName">943貓砂工廠直營</h1><small>工廠出貨・全台免運・匯款／貨到付款</small></div>
+    <div class="badges"><span class="badge">工廠直營</span><span class="badge">全館免運</span></div>
+  </div>
+</header>
+
+<main>
+  <div id="pending"></div>
+  <section class="card">
+    <div class="ttl">舊客快速訂購</div>
+    <div class="search">
+      <input id="q" placeholder="請輸入蝦皮帳號" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+      <input id="qn" placeholder="收件人姓名" autocomplete="off" style="display:none">
+      <button class="btn" id="qBtn">帶入</button>
+    </div>
+    <div class="hint" id="qHint">輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。</div>
+    <div id="matches"></div>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="bar">
+  <div class="cartIco">🛒<i id="cnt">0</i></div>
+  <div class="sum">合計（免運）<br><b id="total">$0</b></div>
+  <button class="btn" onclick="openCheckout()">去結帳</button>
+</div>
+
+<div class="sheet" id="checkout">
+  <div class="panel">
+    <div class="top"><button class="x" onclick="closeSheet()">‹</button><h2>結帳</h2><span style="width:32px"></span></div>
+
+    <div class="card addr" style="margin-top:10px">
+      <div class="ttl" style="margin-bottom:4px">📍 收件資料</div>
+      <div class="lbl">蝦皮帳號 <span class="req">*</span>（下次輸入帳號就能直接帶入）</div><input id="account" autocomplete="off" autocapitalize="off">
+      <div class="lbl">收件人姓名 <span class="req">*</span></div><input id="name" autocomplete="name">
+      <div class="lbl">手機號碼 <span class="req">*</span></div><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
+      <div class="hint" id="phoneHint" style="display:none;color:#ee4d2d">上次留的是蝦皮轉接電話，官網出貨打不通，請填你的手機號碼。</div>
+      <div class="lbl">收件地址 <span class="req">*</span></div><input id="address" autocomplete="street-address" placeholder="含郵遞區號、縣市、區、路名門牌、樓層">
+      <div class="lbl">配送備註（例：管理室代收、有人收貨、幾點後配送）</div>
+      <textarea id="remark" rows="2"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="ttl">訂購商品</div>
+      <div id="lines"></div>
+    </div>
+
+    <div class="card">
+      <div class="ttl">付款方式</div>
+      <div class="pay" id="pay">
+        <label data-v="匯款"><input type="radio" name="pay" value="匯款">🏦 銀行匯款</label>
+        <label data-v="貨到付款"><input type="radio" name="pay" value="貨到付款">🚚 貨到付款<br><small style="color:#999">+$30</small></label>
+      </div>
+      <div id="bankBox" style="display:none">
+        <div class="bank" id="bankInfo"></div>
+        <div class="hint">送出訂單後，匯款完成再回來填帳號末5碼。</div>
+      </div>
+      <div class="hint" id="codHint" style="display:none">貨到付款每張訂單加收 $30，貨到時請將款項交給司機。</div>
+    </div>
+  </div>
+</div>
+<div class="foot" id="foot" style="display:none"><div class="in">
+  <div class="sum">總付款金額<br><b id="total2">$0</b></div>
+  <button class="btn" id="submitBtn" onclick="submit()">送出訂單</button>
+</div></div>
+
+
+<div class="sheet" id="pp"><div class="panel pp" style="padding-bottom:70px">
+  <div class="top"><button class="x" onclick="closePP()">‹</button><h2>商品介紹</h2><span style="width:32px"></span></div>
+  <div id="ppBody"></div>
+</div></div>
+<div class="foot" id="ppFoot" style="display:none"><div class="in" style="padding:0">
+  <div class="ppbar" style="width:100%"><button class="btn ghost" onclick="ppAdd(false)">🛒 加入購物車</button><button class="btn" onclick="ppAdd(true)">直接購買</button></div>
+</div></div>
+<div class="sheet" id="doneSheet"><div class="panel" style="padding-bottom:20px"><div class="top"><span style="width:32px"></span><h2>訂單完成</h2><button class="x" id="doneX">×</button></div><div class="done" id="doneBox"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 放在 GitHub Pages 等外部網址時，這裡填 Apps Script 部署網址（…/exec）；放在 Apps Script 裡或預覽時留空
+var API_URL = '';
+var IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+function post(fn, args) {
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw j.error; return j.data; }, function (e) { throw (e && e.message) || '連線失敗，請再試一次'; });
+}
+var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '' };
+
+// ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
+function api(fn, arg) {
+  return new Promise(function (ok, bad) {
+    if (IS_GAS) { google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e.message || e); })[fn](arg); return; }
+    if (API_URL) { post(fn, arg === undefined ? [] : [arg]).then(ok, bad); return; }
+    setTimeout(function () { try { ok(DEMO[fn](arg)); } catch (e) { bad(e.message); } }, 400);
+  });
+}
+var SHOPEE_IMG = 'https://down-tw.img.susercontent.com/file/';
+var DEMO_IMG = {
+  '20松': [SHOPEE_IMG + 'tw-11134207-23030-jllt08kchkov90.webp'],
+  '礦(量)': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp', [SHOPEE_IMG + 'tw-11134207-7rasb-m5jldyhmi4aeab.webp', SHOPEE_IMG + 'c2d3e827c3c8dbfd9e3e6625301f6036.webp']],
+  '大(量)': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp', [SHOPEE_IMG + 'tw-11134207-7rasb-m5jldyhmi4aeab.webp', SHOPEE_IMG + 'c2d3e827c3c8dbfd9e3e6625301f6036.webp']],
+  '無塵': [SHOPEE_IMG + 'tw-11134207-7rasg-m5jldylsc112ca.webp'],
+  '7號': ['https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png']
+};
+var DEMO = {
+  last: null,
+  text: function (o, last5) {
+    return ['【943官網訂單】', '訂單編號：' + o.orderId, '付款方式：' + o.payment + (o.payment === '匯款' ? (last5 ? '（已付款，末5碼 ' + last5 + '）' : '（尚未回報末5碼）') : ''),
+      '金額：$' + o.total, '收件人：' + o.name, '電話：' + o.phone, '地址：' + o.address, '蝦皮帳號：' + o.account, '備註：' + (o.remark || '無'), '商品：']
+      .concat(o.items.map(function (it) { var p = prod(it.code); return '・' + p.name + ' x ' + it.qty + p.unit; })).join('\n');
+  },
+  getStoreData: function () { return { shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR', bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: [
+    { code: '20松', name: '台灣松木砂 20公斤', category: '松木砂', kg: 20, unit: '包', price: 269, desc: '自家工廠生產｜無漂白木屑砂｜免運' },
+    { code: '大(量)', name: '活性炭大球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
+    { code: '礦(量)', name: '活性炭小球砂 量販包 20公斤', category: '礦砂', kg: 20, unit: '包', price: 268, desc: '量販牛皮紙袋｜免運' },
+    { code: '大球', name: '活性炭大球砂 4包裝 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 360, desc: '5公斤x4 小包裝｜免運' },
+    { code: '礦砂', name: '活性炭小球砂 4包裝 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 350, desc: '5公斤x4 小包裝｜免運' },
+    { code: '無塵', name: '5號無塵砂 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 740, desc: '免運' },
+    { code: '7號', name: '7號薰衣草沸石砂 20公斤', category: '礦砂', kg: 20, unit: '箱', price: 620, desc: '免運' },
+    { code: 'A奶', name: 'A級條型豆腐砂 奶香 20公斤', category: '豆腐砂', kg: 20, unit: '箱', price: 760, desc: '可沖馬桶｜免運' },
+    { code: 'A綠', name: 'A級條型豆腐砂 綠茶 20公斤', category: '豆腐砂', kg: 20, unit: '箱', price: 760, desc: '可沖馬桶｜免運' },
+    { code: 'B奶量', name: 'B級奶香豆腐砂 量販 10公斤', category: '豆腐砂', kg: 10, unit: '包', price: 450, desc: '量販包｜免運' }].map(function (p) { p.intro = p.name + '\n・' + p.desc.split('｜').join('\n・') + '\n（範例介紹，正式內容在「官網商品」分頁的「商品介紹」欄改）'; var im = DEMO_IMG[p.code] || []; p.img = im[0] || ''; p.imgs = im[1] || []; return p; }) }; },
+  lookupCustomer: function (q) {
+    if (!q.account || q.account.length < 3) return { found: false, message: '請輸入蝦皮帳號' };
+    if (!q.name) return { found: false, message: '請輸入收件人姓名' };
+    if (/new/i.test(q.account)) return { found: false, isNew: true, message: '這個帳號還沒有訂購紀錄。這次下單後會幫你記住，下次輸入帳號就直接帶入。' };
+    return { found: true, name: q.name, phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', remark: '無上樓管理室代收', items: [{ code: '礦(量)', qty: 3 }, { code: '20松', qty: 1 }], lastDate: '2026/12/10' };
+  },
+  quoteFees: function (q) { var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || ''); return { cod: q.payment === '貨到付款' ? 30 : 0, remote: 0, isRemote: remote, remoteNote: remote ? '偏遠地區需另補運費，客服會跟你聯絡' : '' }; },
+  submitOrder: function (o) {
+    var f = DEMO.quoteFees(o), t = cartTotal() + f.cod;
+    var r = { ok: true, orderId: '261218WDEMO123', token: 'demo', total: t, fees: f, shipDate: '2026/12/19', payment: o.payment, bank: o.payment === '匯款' ? S.bank : null };
+    DEMO.last = Object.assign({}, o, r); r.copyText = DEMO.text(DEMO.last); return r;
+  },
+  updateLast5: function (q) { if (!/^\d{5}$/.test(q.last5)) throw new Error('請輸入 5 碼數字'); return { ok: true, copyText: DEMO.last ? DEMO.text(DEMO.last, q.last5) : '【943官網訂單】\n訂單編號：' + q.orderId + '\n付款方式：匯款（已付款，末5碼 ' + q.last5 + '）' }; }
+};
+
+var ICON = { '松木砂': ['🌲', '#f3ead9'], '礦砂': ['🪨', '#eceff1'], '豆腐砂': ['🍶', '#fdf5e6'] };
+function $(id) { return document.getElementById(id); }
+function imgFail(el) { el.replaceWith(document.createTextNode(el.dataset.f || '')); } // 圖片載不到就退回圖示
+function money(n) { return '$' + Number(n).toLocaleString(); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2400); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function store(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('p943') || 'null'); if (v === null) localStorage.removeItem('p943'); else localStorage.setItem('p943', JSON.stringify(v)); } catch (e) { } return null; }
+
+function init() {
+  if (!IS_GAS && !API_URL) $('demo').style.display = 'block';
+  api('getStoreData').then(function (d) {
+    S.products = d.products; S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
+    if (d.shopName) $('shopName').textContent = d.shopName;
+    $('qn').style.display = S.requireName ? '' : 'none';
+    var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
+    S.cat = cats[0];
+    $('tabs').innerHTML = cats.map(function (c) { return '<button class="tab" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+    $('tabs').onclick = function (e) { if (e.target.dataset.c) { S.cat = e.target.dataset.c; render(); } };
+    var b = d.bank || {};
+    $('bankInfo').innerHTML = '匯款銀行：<b>' + esc(b.bankName) + '</b><br>帳號：<b>' + esc(b.account) + '</b><br>戶名：<b>' + esc(b.holder) + '</b>';
+    render(); showPending();
+  }).catch(function (e) { toast('載入失敗：' + e); });
+  $('qBtn').onclick = lookup;
+  ['q', 'qn'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') lookup(); }); });
+  $('doneX').onclick = function () { $('doneSheet').classList.remove('on'); showPending(); };
+  $('pay').onclick = function (e) {
+    var l = e.target.closest('label'); if (!l) return;
+    [].forEach.call($('pay').children, function (x) { x.classList.toggle('on', x === l); });
+    S.payment = l.dataset.v;
+    $('bankBox').style.display = S.payment === '匯款' ? 'block' : 'none';
+    $('codHint').style.display = S.payment === '貨到付款' ? 'block' : 'none';
+    quote();
+  };
+  $('address').addEventListener('change', quote);
+}
+
+function render() {
+  [].forEach.call($('tabs').children, function (t) { t.classList.toggle('on', t.dataset.c === S.cat); });
+  $('grid').innerHTML = S.products.filter(function (p) { return p.category === S.cat; }).map(function (p) {
+    var q = S.cart[p.code] || 0, ic = ICON[p.category] || ['🐱', '#fff4f1'], c = esc(p.code);
+    return '<div class="p' + (q ? ' sel' : '') + '"><div class="pic" onclick="openPP(\'' + c + '\')" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
+      '<span class="kg">' + p.kg + '公斤/' + esc(p.unit) + '</span><span class="free">免運</span></div>' +
+      '<div class="pi"><div class="pn" onclick="openPP(\'' + c + '\')">' + esc(p.name) + '</div><div class="pd">' + esc(p.desc) + '</div>' +
+      '<div class="pr"><small>$</small>' + p.price + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' +
+      '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q +
+      '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div></div></div>';
+  }).join('');
+  var n = 0; Object.keys(S.cart).forEach(function (k) { n += S.cart[k]; });
+  $('cnt').textContent = n; $('total').textContent = money(cartTotal());
+}
+function add(c, d) { setQ(c, (S.cart[c] || 0) + d); }
+function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); }
+function prod(c) { return S.products.filter(function (p) { return p.code === c; })[0]; }
+function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += p.price * S.cart[k]; }); return t; }
+
+// ---- 舊客：用蝦皮帳號帶入完整資料 ----
+function lookup() {
+  var acc = $('q').value.trim(), nm = $('qn').value.trim();
+  if (!acc) return toast('請輸入蝦皮帳號');
+  if (S.requireName && !nm) return toast('請輸入收件人姓名');
+  var b = $('qBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  api('lookupCustomer', { account: acc, name: nm }).then(function (r) {
+    b.disabled = false; b.textContent = '帶入';
+    $('account').value = acc;
+    if (!r.found) {
+      $('matches').innerHTML = ''; $('qHint').textContent = r.message;
+      if (r.isNew && nm) $('name').value = nm;
+      return;
+    }
+    S.cart = {};
+    r.items.forEach(function (it) { if (prod(it.code)) S.cart[it.code] = it.qty; });
+    $('name').value = r.name; $('phone').value = r.phone || ''; $('address').value = r.address; $('remark').value = r.remark || '';
+    $('phoneHint').style.display = r.needPhone ? 'block' : 'none';
+    var items = r.items.map(function (it) { var p = prod(it.code); return (p ? p.name.replace(/\s*\d+公斤$/, '') : it.code) + ' x' + it.qty; }).join('、') || '（上次的品項對不到，請自己選）';
+    $('qHint').textContent = '已帶入上次（' + r.lastDate + '）的資料，可以直接結帳，也可以調整。';
+    $('matches').innerHTML = '<div class="match" style="cursor:default"><b>' + esc(r.name) + '</b>　' + esc(r.phone || '請補手機號碼') +
+      '<div class="row">📍 ' + esc(r.address) + '</div><div class="row">🛒 ' + esc(items) + '</div>' +
+      (r.remark ? '<div class="row">📝 ' + esc(r.remark) + '</div>' : '') +
+      '<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="openCheckout()">照上次再買一次</button><button class="btn ghost" onclick="clearOld()">清除</button></div></div>';
+    var first = r.items[0] && prod(r.items[0].code); if (first) S.cat = first.category;
+    render(); toast('已帶入上次的資料');
+  }).catch(function (e) { b.disabled = false; b.textContent = '帶入'; toast('查詢失敗：' + e); });
+}
+function clearOld() {
+  ['q', 'qn', 'name', 'phone', 'address', 'remark', 'account'].forEach(function (id) { $(id).value = ''; });
+  $('matches').innerHTML = ''; $('phoneHint').style.display = 'none'; S.cart = {}; render();
+}
+
+// ---- 結帳 ----
+function openCheckout() {
+  if (!Object.keys(S.cart).length) { toast('請先選擇商品'); return; }
+  if (!$('account').value) $('account').value = $('q').value.trim();
+  renderLines();
+  $('checkout').classList.add('on'); $('foot').style.display = 'flex'; quote();
+}
+function closeSheet() { $('checkout').classList.remove('on'); $('foot').style.display = 'none'; }
+function renderLines() {
+  $('lines').innerHTML = Object.keys(S.cart).map(function (k) {
+    var p = prod(k); if (!p) return ''; var c = esc(k);
+    return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(p.price) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + '</small></span>' +
+      '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(p.price * S.cart[k]) + '</span></div>';
+  }).join('') + '<div class="line"><span>運費</span><span style="color:#26aa99">免運</span></div><div id="feeLines"></div>';
+  showFees(); quote();
+  if (!Object.keys(S.cart).length) closeSheet();
+}
+function cartItems() { return Object.keys(S.cart).map(function (k) { return { code: k, qty: S.cart[k] }; }); }
+function quote() {
+  if (!$('checkout').classList.contains('on')) return;
+  var base = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 };
+  var addr = $('address').value.trim();
+  S.fees = base; showFees();
+  if (!addr) return;
+  var id = (S.qid = (S.qid || 0) + 1);
+  api('quoteFees', { address: addr, payment: S.payment, items: cartItems() }).then(function (f) { if (id === S.qid) { S.fees = f; showFees(); } }).catch(function () { });
+}
+function showFees() {
+  var f = S.fees || { cod: 0, remote: 0 }, h = '';
+  if (f.cod) h += '<div class="line"><span>貨到付款手續費</span><span>' + money(f.cod) + '</span></div>';
+  if (f.isRemote) h += '<div class="line"><span style="color:#ee4d2d">' + esc(f.remoteNote) + '</span><span style="white-space:nowrap;padding-left:8px">' + (f.remote ? money(f.remote) : '另計') + '</span></div>';
+  if ($('feeLines')) $('feeLines').innerHTML = h;
+  $('total2').textContent = money(cartTotal() + (f.cod || 0) + (f.remote || 0));
+}
+
+function submit() {
+  var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
+    remark: $('remark').value.trim(), payment: S.payment, items: cartItems() };
+  if (!o.account) return toast('請填寫蝦皮帳號');
+  if (!o.name) return toast('請填寫收件人姓名');
+  if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
+  if (o.address.length < 8) return toast('請填寫完整地址');
+  if (!o.payment) return toast('請選擇付款方式');
+  var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中';
+  api('submitOrder', o).then(function (r) {
+    b.disabled = false; b.textContent = '送出訂單';
+    closeSheet(); S.cart = {}; render();
+    var rec = { orderId: r.orderId, token: r.token, total: r.total, payment: r.payment, bank: r.bank, shipDate: r.shipDate, last5: '',
+      remoteNote: r.fees && r.fees.isRemote ? r.fees.remoteNote : '' };
+    store(rec); showDone(rec);
+  }).catch(function (e) { b.disabled = false; b.textContent = '送出訂單'; toast(String(e)); });
+}
+
+// ---- 訂單完成：匯款 → 填末5碼（填完才算完成、才會出貨）→ 加入官方 LINE ----
+function showDone(o) {
+  S.done = o;
+  var transfer = o.payment === '匯款', ready = !transfer || o.last5, n = 0;
+  var h = '<div class="ok"' + (ready ? '' : ' style="background:#faad14"') + '>' + (ready ? '✓' : '!') + '</div>' +
+    '<h2 style="margin:0 0 6px">' + (ready ? '訂單完成' : '還差一步：匯款後填末5碼') + '</h2><div style="color:#555">訂單編號 <b>' + esc(o.orderId) + '</b></div>' +
+    '<div style="color:#555;margin-top:4px">' + (ready ? '預計出貨日 ' + esc(o.shipDate) + (transfer ? '（對帳後出貨）' : '') : '填完末5碼才算完成訂單，我們才會安排出貨') + '</div>' +
+    (o.remoteNote ? '<div class="hint" style="color:#ee4d2d">' + esc(o.remoteNote) + '</div>' : '') + '<div class="steps">';
+  if (transfer) {
+    var b = o.bank || {};
+    h += '<div class="step"><h4><i>' + (++n) + '</i>請匯款 <span style="color:#ee4d2d">' + money(o.total) + '</span></h4><div class="bank" style="margin:0">銀行：' + esc(b.bankName) + '<br>帳號：' + esc(b.account) + '<br>戶名：' + esc(b.holder) + '</div></div>' +
+      '<div class="step"><h4><i>' + (++n) + '</i>匯款後，填你的帳號末5碼</h4>' +
+      (o.last5 ? '<div style="color:#26aa99">✓ 已收到末5碼 ' + esc(o.last5) + '，對帳後就會出貨</div>' :
+        '<div class="search"><input id="d5" inputmode="numeric" maxlength="5" placeholder="末5碼"><button class="btn" id="d5Btn" onclick="send5()">送出</button></div><div class="hint">還沒匯款沒關係，這一頁會保留，匯完再回來填。</div>') + '</div>';
+  } else {
+    h += '<div class="step"><h4><i>' + (++n) + '</i>貨到付款</h4>收貨時請準備 <b style="color:#ee4d2d">' + money(o.total) + '</b>（含貨到付款手續費 ' + money(S.codFee) + '）</div>';
+  }
+  if (S.lineUrl) h += '<div class="step"><h4><i>' + (++n) + '</i>加入 943 官方 LINE</h4><div class="hint" style="margin:0 0 8px">出貨通知、訂單問題和優惠活動都在這裡。</div>' +
+    '<a class="line-btn' + (ready ? ' pulse' : '') + '" href="' + esc(S.lineUrl) + '" target="_blank" rel="noopener">加入官方 LINE 好友</a></div>';
+  h += '</div><button class="btn ghost" style="width:100%" onclick="finish()">' + (ready ? '完成，繼續購物' : '稍後再填，先繼續購物') + '</button>';
+  $('doneBox').innerHTML = h;
+  $('doneSheet').classList.add('on');
+}
+function send5() {
+  var v = $('d5').value.trim(), o = S.done;
+  if (!/^\d{5}$/.test(v)) return toast('請輸入 5 碼數字');
+  var b = $('d5Btn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  api('updateLast5', { orderId: o.orderId, token: o.token, last5: v }).then(function () {
+    o.last5 = v; store(o); showDone(o); toast('已收到末5碼，訂單完成');
+  }).catch(function (e) { b.disabled = false; b.textContent = '送出'; toast(String(e)); });
+}
+function finish() {
+  var o = S.done;
+  if (o && (o.payment !== '匯款' || o.last5)) store(null);
+  $('doneSheet').classList.remove('on'); showPending();
+}
+function showPending() {
+  var o = store();
+  if (o && (o.payment !== '匯款' || o.last5)) { store(null); o = null; }
+  $('pending').innerHTML = o ? '<div class="pend" onclick="showDone(store())">📌 訂單 ' + esc(o.orderId) + ' 還沒完成：匯款後請填末5碼，點這裡繼續 ›</div>' : '';
+}
+
+// ---- 商品頁 ----
+function openPP(code) {
+  var p = prod(code); if (!p) return;
+  S.pp = code; S.ppQty = S.ppQty && S.ppCat === p.category ? S.ppQty : 1; S.ppCat = p.category;
+  var ic = ICON[p.category] || ['🐱', '#fff4f1'];
+  var sib = S.products.filter(function (x) { return x.category === p.category; });
+  var tags = String(p.desc || '').split('｜').filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+  $('ppBody').innerHTML =
+    '<div class="hero" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) + '<span class="free">全台免運</span></div>' +
+    '<div class="price"><b>' + money(p.price) + '</b><span>/ ' + esc(p.unit) + '（' + p.kg + '公斤）</span></div>' +
+    '<div class="card" style="border-radius:0"><h3>' + esc(p.name) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
+    '<div class="card"><div class="ttl">選擇規格</div><div class="chips">' + sib.map(function (x) {
+      return '<button class="chip' + (x.code === p.code ? ' on' : '') + '" onclick="openPP(\'' + esc(x.code) + '\')">' + esc(x.name.replace(/\s*\d+公斤$/, '')) + '<br><small style="color:#ee4d2d">' + money(x.price) + '</small></button>';
+    }).join('') + '</div>' +
+    '<div class="lbl" style="margin-top:14px">數量（' + esc(p.unit) + '）</div><div class="qty"><button onclick="ppQ(-1)">−</button><input id="ppQty" inputmode="numeric" value="' + S.ppQty + '" onchange="ppQ(0,this.value)"><button onclick="ppQ(1)">＋</button></div>' +
+    '<div class="hint" id="ppSum"></div></div>' +
+    '<div class="card"><div class="ttl">商品規格</div><dl class="spec"><dt>分類</dt><dd>' + esc(p.category) + '</dd><dt>重量</dt><dd>' + p.kg + ' 公斤 / ' + esc(p.unit) + '</dd><dt>運費</dt><dd>全台免運（離島、偏遠山區另計）</dd><dt>付款</dt><dd>銀行匯款、貨到付款（+' + money(S.codFee) + '）</dd><dt>出貨</dt><dd>工廠週一到週六出貨</dd></dl></div>' +
+    ((p.intro || (p.imgs && p.imgs.length)) ? '<div class="card"><div class="ttl">商品介紹</div><div class="intro">' + esc(p.intro || '') + '</div>' +
+      (p.imgs || []).map(function (u) { return '<img class="dimg" src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('') + '</div>' : '');
+  ppSum();
+  $('pp').classList.add('on'); $('ppFoot').style.display = 'flex';
+  $('pp').querySelector('.panel').scrollTop = 0;
+}
+function ppQ(d, v) { S.ppQty = Math.max(1, Math.min(999, v != null ? (parseInt(v, 10) || 1) : S.ppQty + d)); $('ppQty').value = S.ppQty; ppSum(); }
+function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(p.price * S.ppQty) + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
+function closePP() { $('pp').classList.remove('on'); $('ppFoot').style.display = 'none'; }
+function ppAdd(buy) {
+  var p = prod(S.pp); S.cart[p.code] = (S.cart[p.code] || 0) + S.ppQty; S.cat = p.category; S.ppQty = 1;
+  closePP(); render();
+  if (buy) openCheckout(); else toast('已加入購物車');
+}
+init();
+</script>
+</body>
+</html>
