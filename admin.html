@@ -430,7 +430,10 @@ function renderStaff() {
           '<div><label>&nbsp;</label><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label></div>' +
           fld('訂單副本試算表連結（可空白。填了以後，這位業務的官網訂單會抄一份到那份試算表的新分頁「官網訂單」）', 'mirror', f.mirror || '', '', 'wide') +
           fld('舊客資料分頁（可空白。填那份試算表裡他原本記訂單的分頁名稱，裡面的客人在官網輸入帳號就能帶入舊資料，並算他的客人）', 'custTab', f.custTab || '', '', 'wide') +
-          '<div class="wide"><label class="sw"><input type="checkbox" data-k="free"' + (f.free ? ' checked' : '') + '>客人不綁定：他的客人如果從別的業務連結進來下單，就算那位業務的業績（沒勾＝他的客人不管從哪裡進來都算他的）</label></div></div>' +
+          '</div><div class="f takebox" style="margin-top:8px"><label>可以接別人的客人（客人從他的連結進來下單時，下面有勾的來源才會算他的業績、用他的價格；沒勾的來源，客人還是算原本的人。全新的客人不用勾，本來就算他的）</label>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px 14px">' + [['943', '公司直營的客人（943 舊客、官網直營）']].concat(A.staff.filter(function (x) { return x.code !== f.code; }).map(function (x) { return [x.code, x.code + ' ' + (x.name || '') + ' 的客人']; })).map(function (o) {
+            return '<label class="sw" style="font-weight:400"><input type="checkbox" data-take="' + esc(o[0]) + '"' + ((f.take || []).indexOf(o[0]) >= 0 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
+          }).join('') + '</div></div>' +
           (f.mirror ? '<div class="hint" style="margin-top:4px">副本只是紀錄，出貨以官網後台為準；每次出貨、取消和每小時會整頁重抄一次，請不要在那個分頁改資料。' + (f.mirrorErr ? '<br><span style="color:#ad2102">上次抄寫失敗：' + esc(f.mirrorErr) + '</span>' : '') + '</div>' : '')) +
         (link && !f.notInTool ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '') +
         '<details' + (A.mine ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">售價（已設定 ' + np + ' 項）　工廠運費 1 件 ' + m(f.ship) + '（業務的成本，客人不用付）</summary>' +
@@ -455,8 +458,9 @@ function renderStaff() {
 }
 function readStaff() {
   return [].map.call(document.querySelectorAll('.sf'), function (card, i) {
-    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, mirror: old.mirror || '', custTab: old.custTab || '', free: !!old.free, prices: {}, pick: {} };
+    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, mirror: old.mirror || '', custTab: old.custTab || '', take: old.take || [], prices: {}, pick: {} };
     [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+    if (card.querySelector('.takebox')) o.take = [].map.call(card.querySelectorAll('[data-take]:checked'), function (el) { return el.dataset.take; });
     [].forEach.call(card.querySelectorAll('[data-p]'), function (el) { if (Number(el.value) > 0) o.prices[el.dataset.p] = Number(el.value); });
     [].forEach.call(card.querySelectorAll('[data-q]'), function (el) { if (Number(el.value) > 0) o.pick[el.dataset.q] = Number(el.value); });
     return o;

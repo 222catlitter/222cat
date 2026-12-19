@@ -520,7 +520,7 @@ function lookup() {
       if (r.isNew && nm && !/^\d+$/.test(nm)) $('name').value = nm;
       return;
     }
-    if (r.staff && r.staff !== S.staff) { switchStaff(r.staff).then(function () { fill(r); }, function () { fill(r); }); return; }
+    if ((r.staff || '') !== (S.staff || '')) { switchStaff(r.staff).then(function () { fill(r); }, function () { fill(r); }); return; }
     fill(r);
   }).catch(function (e) { b.disabled = false; b.textContent = '帶入'; toast('查詢失敗：' + e); });
 }
@@ -556,14 +556,14 @@ function lineLoginGo() { if (window.liff && !liff.isLoggedIn()) liff.login({ red
 function lineLoggedIn() {
   var tok = liff.getIDToken(); if (!tok) return;
   var b = $('lineLoginBtn'); b.disabled = true; b.textContent = '讀取你的資料中…';
-  api('lineLogin', { idToken: tok }).then(function (r) {
+  api('lineLogin', { idToken: tok, staff: S.linkStaff || '' }).then(function (r) {
     S.lu = r.lu;
     b.textContent = '✓ 已用 LINE 登入' + (r.lineName ? '（' + r.lineName + '）' : '');
     if (!r.found) { $('lineLoginHint').textContent = '登入成功。這是你第一次用 LINE 下單，填一次收件資料，下次登入就會自動帶入。'; if (r.lineName && !$('name').value) $('name').value = r.lineName; return; }
     var c = r.customer;
     S.realAcc = c.account; $('q').value = c.accMask || c.account; $('account').value = c.accMask || c.account; $('lineLoginHint').textContent = '';
     if (c.tail) { $('qn').value = c.tail; }
-    if (c.staff && c.staff !== S.staff) switchStaff(c.staff).then(function () { fill(c); }, function () { fill(c); }); else fill(c);
+    if ((c.staff || '') !== (S.staff || '')) switchStaff(c.staff).then(function () { fill(c); }, function () { fill(c); }); else fill(c);
   }).catch(function (e) {
     b.disabled = false; b.textContent = '用 LINE 登入，自動帶入上次資料';
     if (/驗證失敗/.test(String(e))) { try { liff.logout(); } catch (x) { } }
