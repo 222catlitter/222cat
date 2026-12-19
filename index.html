@@ -54,9 +54,16 @@
   .pic .kg{position:absolute;left:6px;top:6px;background:var(--o);color:#fff;font-size:11px;padding:1px 5px;border-radius:2px}
   .pic .free{position:absolute;right:0;bottom:0;background:var(--ok);color:#fff;font-size:11px;padding:2px 6px}
   .pi{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
-  .pn{font-size:14px;line-height:1.3;height:2.6em;overflow:hidden}
+  .pn{font-size:14px;line-height:1.3;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .pd{font-size:11px;color:var(--mu)}
-  .vchips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.vchip{border:1px solid var(--bd);background:#fff;color:#333;padding:3px 7px;font-size:12px;border-radius:2px;cursor:pointer;line-height:1.3}.vchip.on{border-color:var(--o);color:var(--o);background:var(--ol)}
+  .p{cursor:pointer}
+  .ptags{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;height:19px}.ptag{border:1px solid var(--o);color:var(--o);font-size:11px;padding:0 4px;border-radius:2px;white-space:nowrap;line-height:17px}.ptag.g{border-color:#ccc;color:#757575}
+  .pic .cb{position:absolute;right:6px;top:6px;background:var(--o);color:#fff;font-size:12px;font-weight:700;min-width:22px;height:22px;line-height:20px;text-align:center;border-radius:11px;border:1px solid #fff;padding:0 5px;z-index:1}
+  .pr .from{font-size:12px;color:var(--o);font-weight:400;margin-left:2px}
+  .thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#fff}.thumbs button{flex:none;width:56px;height:56px;border:2px solid transparent;border-radius:4px;padding:0;background:#f5f5f5;overflow:hidden}.thumbs button.on{border-color:var(--o)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .chip{text-align:left;line-height:1.35;min-width:84px}.chip small{display:block;font-size:12px}.chip .ck{color:#999}.chip .cn{position:absolute;right:-6px;top:-8px;background:var(--o);color:#fff;font-size:11px;border-radius:10px;padding:0 5px;line-height:17px}
+  .minb{background:#fff8e1;color:#b26a00;font-size:13px;padding:8px 14px}
+  .ppbar .chat{flex:none;width:64px;background:#fff;color:var(--o);border:0;border-right:1px solid var(--bd);font-size:12px;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}
   .pr{color:var(--o);font-size:18px;font-weight:600}.pr small{font-size:12px}
   .qty{display:flex;align-items:center;border:1px solid var(--bd);border-radius:2px;width:max-content;margin-top:auto}
   .qty button{width:34px;height:32px;border:0;background:#fff;font-size:18px;color:#555}
@@ -116,7 +123,6 @@
   .spec{display:grid;grid-template-columns:6em 1fr;gap:8px 10px;font-size:14px}.spec dt{color:var(--mu)}.spec dd{margin:0}
   .intro{white-space:pre-line;font-size:15px;line-height:1.8}
   .ppbar{display:flex;gap:0}.ppbar .btn{flex:1;padding:14px 0;font-size:16px;border-radius:0}
-  .p .pic,.p .pn{cursor:pointer}
   .dimg{display:block;width:100%;margin-top:10px;border-radius:4px}
   .pic img,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   #chatBtn{flex:none;background:#fff;color:#ee4d2d;border:1px solid #ee4d2d;border-radius:18px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none;display:flex;align-items:center;gap:3px;white-space:nowrap}
@@ -220,7 +226,7 @@
   <div id="ppBody"></div>
 </div></div>
 <div class="foot" id="ppFoot" style="display:none"><div class="in" style="padding:0">
-  <div class="ppbar" style="width:100%"><button class="btn ghost" onclick="ppAdd(false)">🛒 加入購物車</button><button class="btn" onclick="ppAdd(true)">直接購買</button></div>
+  <div class="ppbar" style="width:100%"><a class="chat" href="#" target="_blank" rel="noopener" onclick="this.href=chatUrl()">💬<span>聊聊</span></a><button class="btn ghost" onclick="ppAdd(false)">🛒 加入購物車</button><button class="btn" onclick="ppAdd(true)">直接結帳</button></div>
 </div></div>
 <div class="sheet" id="qo"><div class="panel" style="padding-bottom:20px">
   <div class="top"><button class="x" onclick="$('qo').classList.remove('on')">‹</button><h2>查訂單</h2><span style="width:32px"></span></div>
@@ -269,11 +275,11 @@ var DEMO = {
   getStoreData: function (q) {
     var st = demoGet('f943', []).filter(function (x) { return x.on !== false && x.code === String(q && q.staff || '').toUpperCase(); })[0];
     var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
-      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, pick: Number(p.pick) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '', group: p.group || '',
+      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, pick: Number(p.pick) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '', group: p.group || '', spec: p.spec || '',
         img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
     });
     if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) { p.price = Number(st.prices[p.code]); p.price2 = 0; p.price5 = 0; } });
-    return { staff: st ? { code: st.code, name: st.name } : null, texts: demoGet('t943', null), shopName: '943貓砂工廠直營', promo: st ? null : demoGet('m943', null), requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
+    return { staff: st ? { code: st.code, name: st.name } : null, texts: demoGet('t943', null), shopName: '943貓砂工廠直營', promo: st ? null : demoGet('m943', null), pages: demoGet('g943', []), requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
       bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: prods };
   },
   lookupCustomer: function (q) {
@@ -387,40 +393,44 @@ function init() {
   $('coupon').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyCoupon(); });
 }
 
+/** 商品頁：同一個「商品頁」名稱的商品是一頁，沒填的自己一頁（key = #代碼） */
+function pageKey(p) { return p.group ? p.group : '#' + p.code; }
+function pageSet(key) { return (S.pages || []).filter(function (x) { return x.key === key; })[0] || {}; }
+function pageVars(key) { return S.products.filter(function (p) { return pageKey(p) === key; }); }
+function pageTitle(key) { var vs = pageVars(key); return pageSet(key).title || (key.charAt(0) === '#' ? (vs[0] ? vs[0].name : '') : key); }
+function pageQty(key) { var t = 0; pageVars(key).forEach(function (p) { t += S.cart[p.code] || 0; }); return t; }
+function specName(p) { return p.spec || p.code; }
+function hasTier(p) { return (p.price2 > 0 && p.price2 < p.price) || (p.price5 > 0 && p.price5 < (p.price2 || p.price)); }
+/** 這個分類要顯示的卡片，照後台「商品頁設定」的順序，沒設定過的照商品清單順序排後面 */
+function cardKeys(cat) {
+  var keys = [];
+  S.products.forEach(function (p) { var k = pageKey(p); if (p.category === cat && keys.indexOf(k) < 0) keys.push(k); });
+  var ord = (S.pages || []).map(function (x) { return x.key; });
+  return keys.map(function (k, i) { return [k, ord.indexOf(k) < 0 ? 1000 + i : ord.indexOf(k)]; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
+}
+// 首頁卡片：只放圖、名稱、價格、小標籤；規格和數量都進商品頁再選
 function render() {
   [].forEach.call($('tabs').children, function (t) { t.classList.toggle('on', t.dataset.c === S.cat); });
-  S.gsel = S.gsel || {};
-  var seen = {}, cards = [];
-  S.products.filter(function (p) { return p.category === S.cat; }).forEach(function (p) {
-    if (!p.group) { cards.push([p]); return; }
-    if (seen[p.group]) return;
-    seen[p.group] = 1; cards.push(S.products.filter(function (x) { return x.group === p.group; }));
-  });
-  $('grid').innerHTML = cards.map(function (vs) {
-    var g = vs.length > 1 ? vs[0].group : '';
-    var p = g ? (prod(S.gsel[g]) && vs.indexOf(prod(S.gsel[g])) >= 0 ? prod(S.gsel[g]) : vs.filter(function (x) { return S.cart[x.code]; })[0] || vs[0]) : vs[0];
-    var q = S.cart[p.code] || 0, ic = ICON[p.category] || ['🐱', '#fff4f1'], c = esc(p.code), any = vs.some(function (x) { return S.cart[x.code]; });
-    var lab = varLabels(vs);
-    return '<div class="p' + (any ? ' sel' : '') + '"><div class="pic" onclick="openPP(\'' + c + '\')" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
-      '<span class="kg">' + p.kg + '公斤/' + esc(p.unit) + '</span><span class="free">免運</span></div>' +
-      '<div class="pi"><div class="pn" onclick="openPP(\'' + c + '\')">' + esc(g || p.name) + '</div>' +
-      (g ? '<div class="vchips">' + vs.map(function (x, i) { return '<button class="vchip' + (x === p ? ' on' : '') + '" onclick="pickVar(\'' + esc(g) + '\',\'' + esc(x.code) + '\')">' + esc(lab[i]) + (S.cart[x.code] ? ' ×' + S.cart[x.code] : '') + '</button>'; }).join('') + '</div>' : '<div class="pd">' + esc(p.desc) + '</div>') +
-      '<div class="pr"><small>$</small>' + unitPrice(p, Math.max(1, gq(p))) + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' + tierHint(p, g) +
-      '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q +
-      '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div></div></div>';
+  $('grid').innerHTML = cardKeys(S.cat).map(function (key) {
+    var vs = pageVars(key), pg = pageSet(key), p = vs[0], ic = ICON[p.category] || ['🐱', '#fff4f1'], n = pageQty(key);
+    var img = pg.img || (vs.filter(function (x) { return x.img; })[0] || {}).img || '';
+    var lo = Math.min.apply(null, vs.map(function (x) { return x.price; })), hi = Math.max.apply(null, vs.map(function (x) { return x.price; }));
+    var tags = (vs.length > 1 ? '<span class="ptag g">' + vs.length + ' 種規格</span>' : '') + (vs.some(hasTier) ? '<span class="ptag">多件優惠</span>' : '') + (pg.min > 1 ? '<span class="ptag g">' + pg.min + ' 件起訂</span>' : '');
+    return '<div class="p' + (n ? ' sel' : '') + '" data-key="' + esc(key) + '" onclick="openPage(this.dataset.key)"><div class="pic" style="background:' + ic[1] + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
+      (n ? '<span class="cb">' + n + '</span>' : '') + '<span class="free">免運</span></div>' +
+      '<div class="pi"><div class="pn">' + esc(pageTitle(key)) + '</div><div class="ptags">' + tags + '</div>' +
+      '<div class="pr"><small>$</small>' + lo + (hi > lo ? '<span class="from">起</span>' : '<small style="color:#999"> /' + esc(p.unit) + '</small>') + '</div></div></div>';
   }).join('');
   var n = 0; Object.keys(S.cart).forEach(function (k) { n += S.cart[k]; });
   $('cnt').textContent = n; $('total').textContent = money(cartTotal());
   oldBox();
 }
-function pickVar(g, code) { S.gsel = S.gsel || {}; S.gsel[g] = code; render(); }
-/** 規格按鈕的字：把同一頁商品名稱共同的開頭、結尾拿掉（例「B級奶香豆腐砂 量販 20公斤」→「B級奶香」） */
-function varLabels(vs) {
-  var ns = vs.map(function (x) { return String(x.name).replace(/\s*\d+\s*(公斤|kg|KG)\s*$/, ''); });
-  if (vs.length < 2) return ns;
-  var pre = ns[0], suf = ns[0];
-  ns.forEach(function (n) { while (pre && n.indexOf(pre) !== 0) pre = pre.slice(0, -1); while (suf && n.slice(-suf.length) !== suf) suf = suf.slice(1); });
-  return ns.map(function (n) { var t = n.slice(pre.length, n.length - suf.length).trim(); return t.length >= 1 ? t : n; });
+/** 最低購買數量（後台商品頁設定）：同一頁的規格合起來算，不夠就回傳提示文字 */
+function minShort() {
+  var msg = '';
+  (S.pages || []).forEach(function (pg) { var n = pageQty(pg.key); if (!msg && pg.min > 1 && n > 0 && n < pg.min) msg = '「' + pageTitle(pg.key) + '」最少要買 ' + pg.min + ' 件（不同規格可以搭配），目前 ' + n + ' 件'; });
+  return msg;
 }
 /** 算多件價的數量：同一個商品頁的規格合起來算 */
 function gq(p) { var t = 0; Object.keys(S.cart).forEach(function (k) { var x = prod(k); if (x && (x === p || (p.group && x.group === p.group))) t += S.cart[k]; }); return t; }
@@ -442,7 +452,7 @@ function shopMore() {
   toast('選好後按下方「去結帳」，會和上次的一起算');
 }
 function add(c, d) { setQ(c, (S.cart[c] || 0) + d); }
-function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); }
+function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); if ($('pp').classList.contains('on')) renderPP(true); }
 function prod(c) { return S.products.filter(function (p) { return p.code === c; })[0]; }
 function unitPrice(p, n) { return n >= 5 && p.price5 > 0 ? p.price5 : n >= 2 && p.price2 > 0 ? p.price2 : p.price; }
 function tierHint(p, g) {
@@ -486,7 +496,7 @@ function promoBar() {
   el.style.display = a.length ? '' : 'none'; el.textContent = a.join('　');
 }
 function setStore(d) {
-  S.products = d.products;
+  S.products = d.products; S.pages = d.pages || [];
   S.staff = d.staff ? d.staff.code : '';
   var el = $('stf'); el.textContent = d.staff ? '服務專員：' + d.staff.name : ''; el.style.display = d.staff ? '' : 'none';
 }
@@ -567,6 +577,7 @@ function clearOld() {
 // ---- 結帳 ----
 function openCheckout() {
   if (!Object.keys(S.cart).length) { toast('請先選擇商品'); return; }
+  var ms = minShort(); if (ms) { toast(ms); return; }
   if (!$('account').value) $('account').value = $('q').value.trim();
   renderLines();
   $('checkout').classList.add('on'); $('foot').style.display = 'flex'; quote();
@@ -739,37 +750,77 @@ function queryOrders() {
 }
 
 // ---- 商品頁 ----
-function openPP(code) {
-  var p = prod(code); if (!p) return;
-  S.pp = code; S.ppQty = S.ppQty && S.ppCat === p.category ? S.ppQty : 1; S.ppCat = p.category;
-  var ic = ICON[p.category] || ['🐱', '#fff4f1'];
-  var sib = S.products.filter(function (x) { return p.group ? x.group === p.group : x.category === p.category && !x.group; });
-  if (p.group) { S.gsel = S.gsel || {}; S.gsel[p.group] = p.code; }
-  var labs = varLabels(sib);
-  var tags = String(p.desc || '').split('｜').filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
-  $('ppBody').innerHTML =
-    '<div class="hero" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) + '<span class="free">全台免運</span></div>' +
-    '<div class="price"><b>' + money(p.price) + '</b><span>/ ' + esc(p.unit) + '（' + p.kg + '公斤）</span></div>' + tierHint(p).replace('class="tier"', 'class="tier big"') +
-    '<div class="card" style="border-radius:0"><h3>' + esc(p.group ? p.group + '｜' + p.name : p.name) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
-    '<div class="card"><div class="ttl">選擇規格</div><div class="chips">' + sib.map(function (x, i) {
-      return '<button class="chip' + (x.code === p.code ? ' on' : '') + '" onclick="openPP(\'' + esc(x.code) + '\')">' + esc(p.group ? labs[i] : x.name.replace(/\s*\d+公斤$/, '')) + '<br><small style="color:#ee4d2d">' + money(x.price) + '</small></button>';
-    }).join('') + '</div>' +
-    '<div class="lbl" style="margin-top:14px">數量（' + esc(p.unit) + '）</div><div class="qty"><button onclick="ppQ(-1)">−</button><input id="ppQty" inputmode="numeric" value="' + S.ppQty + '" onchange="ppQ(0,this.value)"><button onclick="ppQ(1)">＋</button></div>' +
-    '<div class="hint" id="ppSum"></div></div>' +
-    '<div class="card"><div class="ttl">商品規格</div><dl class="spec"><dt>分類</dt><dd>' + esc(p.category) + '</dd><dt>重量</dt><dd>' + p.kg + ' 公斤 / ' + esc(p.unit) + '</dd><dt>運費</dt><dd>全台免運（離島、偏遠山區另計）</dd><dt>付款</dt><dd>銀行匯款、貨到付款（+' + money(S.codFee) + '）</dd><dt>出貨</dt><dd>工廠週一到週六出貨</dd></dl></div>' +
-    ((p.intro || (p.imgs && p.imgs.length)) ? '<div class="card"><div class="ttl">商品介紹</div><div class="intro">' + esc(p.intro || '') + '</div>' +
-      (p.imgs || []).map(function (u) { return '<img class="dimg" src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('') + '</div>' : '');
-  ppSum();
+function openPP(code) { var p = prod(code); if (p) openPage(pageKey(p), code); }
+/** 打開商品頁。多規格的頁一開始不選規格（顯示價格範圍），客人點規格才換價格和圖 */
+function openPage(key, code) {
+  var vs = pageVars(key); if (!vs.length) return;
+  S.ppKey = key; S.pp = code && vs.some(function (x) { return x.code === code; }) ? code : (vs.length === 1 ? vs[0].code : ''); S.ppQty = 1; S.ppDirty = false;
+  renderPP();
   $('pp').classList.add('on'); $('ppFoot').style.display = 'flex';
   $('pp').querySelector('.panel').scrollTop = 0;
 }
-function ppQ(d, v) { S.ppQty = Math.max(1, Math.min(999, v != null ? (parseInt(v, 10) || 1) : S.ppQty + d)); $('ppQty').value = S.ppQty; ppSum(); }
-function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(unitPrice(p, gq(p) + S.ppQty) * S.ppQty) + (unitPrice(p, gq(p) + S.ppQty) < p.price ? '（多件價 ' + money(unitPrice(p, gq(p) + S.ppQty)) + '/' + p.unit + '）' : '') + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
+function selVar(code) { S.pp = code; S.ppQty = 1; S.ppDirty = true; renderPP(true); }
+function rng(a) { a = a.filter(function (x) { return x > 0; }); if (!a.length) return ''; var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return lo === hi ? money(lo) : money(lo) + ' ~ ' + money(hi); }
+function renderPP(keep) {
+  var key = S.ppKey, vs = pageVars(key); if (!vs.length) { closePP(); return; }
+  var pg = pageSet(key), p = prod(S.pp), f = p || vs[0], ic = ICON[f.category] || ['🐱', '#fff4f1'], multi = vs.length > 1;
+  var pan = $('pp').querySelector('.panel'), top = pan.scrollTop;
+  var hero = (p && p.img) || pg.img || (vs.filter(function (x) { return x.img; })[0] || {}).img || '';
+  var thumbs = multi ? vs.filter(function (x) { return x.img; }) : [];
+  var tiers = [];
+  var t2 = rng(vs.filter(function (x) { return p ? x === p : true; }).map(function (x) { return x.price2 > 0 && x.price2 < x.price ? x.price2 : 0; }));
+  var t5 = rng(vs.filter(function (x) { return p ? x === p : true; }).map(function (x) { return x.price5 > 0 && x.price5 < (x.price2 || x.price) ? x.price5 : 0; }));
+  if (t2) tiers.push('買 2~4 件 ' + t2); if (t5) tiers.push('買 5 件以上 ' + t5);
+  var tags = String(f.desc || '').split('｜').filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+  var inCart = vs.filter(function (x) { return S.cart[x.code]; }), sub = 0;
+  inCart.forEach(function (x) { sub += linePrice(x, S.cart[x.code]) * S.cart[x.code]; });
+  var n = pageQty(key);
+  $('ppBody').innerHTML =
+    '<div class="hero" style="background:' + ic[1] + '">' + (hero ? '<img src="' + esc(hero) + '" alt="" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) + '<span class="free">全台免運</span></div>' +
+    (thumbs.length > 1 ? '<div class="thumbs">' + thumbs.map(function (x) { return '<button class="' + (p === x ? 'on' : '') + '" data-c="' + esc(x.code) + '" onclick="selVar(this.dataset.c)" title="' + esc(specName(x)) + '"><img src="' + esc(x.img) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>'; }).join('') + '</div>' : '') +
+    '<div class="price"><b>' + (p ? money(p.price) : rng(vs.map(function (x) { return x.price; }))) + '</b><span>' + (p ? '/ ' + esc(p.unit) + '（' + p.kg + '公斤）' : '請選規格') + '</span></div>' +
+    (tiers.length ? '<div class="tier big">多件優惠：' + esc(tiers.join('，')) + (multi ? '（同頁不同規格可合併計算）' : '') + '</div>' : '') +
+    (pg.min > 1 ? '<div class="minb">最低購買數量為 ' + pg.min + ' 件' + (multi ? '（不同規格可以任意搭配）' : '') + '</div>' : '') +
+    '<div class="card" style="border-radius:0"><h3>' + esc(pageTitle(key)) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
+    '<div class="card" id="ppSpec">' + (multi ? '<div class="ttl">規格</div><div class="chips">' + vs.map(function (x) {
+      return '<button class="chip' + (p === x ? ' on' : '') + '" data-c="' + esc(x.code) + '" onclick="selVar(this.dataset.c)">' + esc(specName(x)) + (S.cart[x.code] ? '<span class="cn">' + S.cart[x.code] + '</span>' : '') +
+        '<small style="color:#ee4d2d">' + money(x.price) + '</small><small class="ck">' + x.kg + '公斤/' + esc(x.unit) + '</small></button>';
+    }).join('') + '</div>' : '') +
+    '<div class="lbl" style="margin-top:' + (multi ? 14 : 0) + 'px">數量' + (p ? '（' + esc(p.unit) + '）' : '') + '</div><div class="qty"><button onclick="ppQ(-1)">−</button><input id="ppQty" inputmode="numeric" value="' + S.ppQty + '" onchange="ppQ(0,this.value)"><button onclick="ppQ(1)">＋</button></div>' +
+    '<div class="hint" id="ppSum"></div></div>' +
+    (inCart.length ? '<div class="card" id="ppSel"><div class="ttl">已選（' + n + ' 件）</div>' + inCart.map(function (x) {
+      var c = esc(x.code), q = S.cart[x.code];
+      return '<div class="oi"><span class="onm">' + esc(multi ? specName(x) : x.name) + '<br><small>' + money(linePrice(x, q)) + ' /' + esc(x.unit) + '</small></span>' +
+        '<div class="qty"><button data-c="' + c + '" onclick="add(this.dataset.c,-1)">−</button><input inputmode="numeric" value="' + q + '" data-c="' + c + '" onchange="setQ(this.dataset.c,this.value)"><button data-c="' + c + '" onclick="add(this.dataset.c,1)">＋</button></div>' +
+        '<b class="os">' + money(linePrice(x, q) * q) + '</b></div>';
+    }).join('') + '<div class="oi" style="border:0"><span class="onm">這一頁小計</span><b class="os" style="font-size:16px">' + money(sub) + '</b></div>' +
+      (pg.min > 1 && n < pg.min ? '<div class="hint" style="color:#d73211">還差 ' + (pg.min - n) + ' 件才能結帳（最少 ' + pg.min + ' 件）</div>' : '') + '</div>' : '') +
+    '<div class="card"><div class="ttl">商品規格</div><dl class="spec"><dt>分類</dt><dd>' + esc(f.category) + '</dd>' + (p ? '<dt>重量</dt><dd>' + p.kg + ' 公斤 / ' + esc(p.unit) + '</dd>' : '') + '<dt>運費</dt><dd>全台免運（離島、偏遠山區另計）</dd><dt>付款</dt><dd>銀行匯款、貨到付款（+' + money(S.codFee) + '）</dd><dt>出貨</dt><dd>工廠週一到週六出貨</dd></dl></div>' +
+    ((pg.intro || f.intro || (f.imgs && f.imgs.length)) ? '<div class="card"><div class="ttl">商品介紹</div>' + (pg.intro ? '<div class="intro">' + esc(pg.intro) + '</div>' : '') + (f.intro ? '<div class="intro"' + (pg.intro ? ' style="margin-top:10px"' : '') + '>' + esc(f.intro) + '</div>' : '') +
+      (f.imgs || []).map(function (u) { return '<img class="dimg" src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('') + '</div>' : '');
+  ppSum();
+  if (keep) pan.scrollTop = top;
+}
+function ppQ(d, v) { S.ppDirty = true; S.ppQty = Math.max(1, Math.min(999, v != null ? (parseInt(v, 10) || 1) : S.ppQty + d)); $('ppQty').value = S.ppQty; ppSum(); }
+function ppSum() {
+  var p = prod(S.pp), el = $('ppSum'); if (!el) return;
+  if (!p) { el.textContent = '先點上面的規格，再選數量'; return; }
+  var u = S.pickup && p.pick > 0 ? p.pick : unitPrice(p, gq(p) + S.ppQty);
+  el.textContent = '小計 ' + money(u * S.ppQty) + (u < p.price ? '（多件價 ' + money(u) + '/' + p.unit + '）' : '') + '（共 ' + (p.kg * S.ppQty) + ' 公斤）';
+}
 function closePP() { $('pp').classList.remove('on'); $('ppFoot').style.display = 'none'; }
 function ppAdd(buy) {
-  var p = prod(S.pp); S.cart[p.code] = (S.cart[p.code] || 0) + S.ppQty; S.cat = p.category; S.ppQty = 1;
-  closePP(); render();
-  if (buy) openCheckout(); else toast('已加入購物車');
+  var p = prod(S.pp);
+  // 剛按過「加入購物車」又沒再改規格或數量 → 「直接結帳」不重複加一次
+  if (!p || (buy && !S.ppDirty && pageQty(S.ppKey))) {
+    if (buy && pageQty(S.ppKey)) { var m0 = minShort(); if (m0) { toast(m0); return; } closePP(); openCheckout(); return; } // 已經選好幾樣了，直接去結帳
+    toast('請先選規格'); var sp = $('ppSpec'); if (sp && sp.scrollIntoView) sp.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
+  S.cart[p.code] = Math.min(999, (S.cart[p.code] || 0) + S.ppQty); S.cat = p.category; S.ppQty = 1; S.ppDirty = false;
+  render();
+  if (buy) { var ms = minShort(); if (ms) { renderPP(true); toast(ms); return; } closePP(); openCheckout(); return; }
+  renderPP(true); // 留在這一頁，可以繼續選別的規格
+  toast('已加入購物車' + (pageVars(S.ppKey).length > 1 ? '，可以繼續選其它規格' : ''));
 }
 init();
 </script>
@@ -779,7 +830,7 @@ function chatText() {
   var on = function (id) { var e = document.getElementById(id); return e && e.classList.contains('on'); };
   if (on('doneSheet') && S.done && S.done.orderId) return '我想詢問訂單 ' + S.done.orderId;
   if (on('qo')) return '我想詢問訂單' + (document.getElementById('qoAcc').value.trim() ? '（蝦皮帳號 ' + document.getElementById('qoAcc').value.trim() + '）' : '');
-  if (on('pp') && S.pp && prod(S.pp)) return '我想詢問：' + prod(S.pp).name;
+  if (on('pp') && S.ppKey) return '我想詢問：' + (S.pp && prod(S.pp) ? prod(S.pp).name : pageTitle(S.ppKey));
   if (on('checkout')) { var a = Object.keys(S.cart).map(function (k) { var p = prod(k); return p ? p.name + ' x ' + S.cart[k] : ''; }).filter(String); return '我想詢問：' + (a.length ? a.join('、') : '下單問題'); }
   return '你好，我想詢問貓砂';
 }

@@ -70,7 +70,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <nav class="tabs"><div class="close" id="menuClose">✕ 關閉</div><div class="grp"><i>📦</i>訂單管理</div><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><div class="grp"><i>🛍️</i>商品管理</div><button data-t="goods" id="tabG">商品</button><button data-t="pickups" id="tabZ">自取點</button><div class="grp"><i>📣</i>行銷活動</div><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><div class="grp"><i>👥</i>人員與業績</div><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><div class="grp"><i>⚙️</i>設定</div><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></nav>
+    <nav class="tabs"><div class="close" id="menuClose">✕ 關閉</div><div class="grp"><i>📦</i>訂單管理</div><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><div class="grp"><i>🛍️</i>商品管理</div><button data-t="goods" id="tabG">商品</button><button data-t="pages" id="tabY">商品頁設定</button><button data-t="pickups" id="tabZ">自取點</button><div class="grp"><i>📣</i>行銷活動</div><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><div class="grp"><i>👥</i>人員與業績</div><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><div class="grp"><i>⚙️</i>設定</div><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></nav>
     <div id="list"></div>
   </div>
 </main>
@@ -108,6 +108,14 @@ function call(fn, args) {
       if (fn === 'adminLineMenu' || fn === 'adminSaveLiff') return ok({ hasToken: true, ok: true, name: '示範帳號', quota: 200, used: 0, hookReady: true, bound: 0, menu: true, liffId: fn === 'adminSaveLiff' ? args[1] : '' });
       if (fn === 'adminGetLine' || fn === 'adminSaveLine') return ok({ hasToken: fn === 'adminSaveLine' && !!args[1], ok: true, name: '示範帳號', quota: 200, used: 0, hookReady: true, bound: 0 });
       if (fn === 'adminGetProducts') return ok(demoGet('p943', DEMO_PRODUCTS));
+      if (fn === 'adminGetPages' || fn === 'adminSavePages') {
+        if (fn === 'adminSavePages') demoSet('g943', args[1].map(function (x) { return { key: x.key, title: x.title || '', img: x.img || '', intro: x.intro || '', min: Number(x.min) || 0 }; }));
+        var sv = demoGet('g943', []), cur = [], sn = {}, outp = [];
+        demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).forEach(function (p) { var k = p.group ? p.group : '#' + p.code; if (sn[k]) { sn[k].codes.push(p.code); return; } sn[k] = { key: k, name: p.group || p.name, category: p.category, codes: [p.code], single: !p.group }; cur.push(sn[k]); });
+        sv.forEach(function (x) { var c = sn[x.key]; if (c) { c.done = 1; outp.push({ key: c.key, name: c.name, category: c.category, codes: c.codes, single: c.single, title: x.title, img: x.img, intro: x.intro, min: x.min }); } });
+        cur.forEach(function (c) { if (!c.done) outp.push({ key: c.key, name: c.name, category: c.category, codes: c.codes, single: c.single, title: '', img: '', intro: '', min: 0 }); });
+        return ok(outp);
+      }
       if (fn === 'adminSaveProducts') { demoSet('p943', args[1]); return ok(args[1]); }
       if (fn === 'adminGetStaff' || fn === 'adminSaveStaff') {
         if (fn === 'adminSaveStaff') demoSet('f943', args[1]);
@@ -137,7 +145,7 @@ function call(fn, args) {
 }
 
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
-var OWNER_TABS = ['G', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
+var OWNER_TABS = ['G', 'Y', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
 function render() {
   var d = A.data;
   var live0 = d.pending.filter(function (o) { return !o.cancelled; });
@@ -150,7 +158,7 @@ function render() {
   $('tabF').style.display = owner || sales ? '' : 'none'; $('tabF').textContent = sales ? '我的售價' : '員工'; $('tabE').style.display = sales ? 'none' : '';
   var selfRep = sales || (!owner && !!(d.me && d.me.staff));
   $('tabP').style.display = owner || selfRep ? '' : 'none'; $('tabP').textContent = selfRep ? '我的業績' : '業績';
-  ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'Y', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs .grp'), function (g) { var n = g.nextElementSibling, any = false; while (n && n.tagName === 'BUTTON') { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } g.style.display = any ? '' : 'none'; });
   if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
@@ -160,6 +168,7 @@ function render() {
   if (A.tab === 'log') return renderLog();
   if (A.tab === 'texts') return renderTexts();
   if (A.tab === 'goods') return renderGoods();
+  if (A.tab === 'pages') return renderPages();
   if (A.tab === 'coupons') return renderCoupons();
   if (A.tab === 'staff') return renderStaff();
   if (A.tab === 'pickups') return renderPickups();
@@ -533,12 +542,12 @@ function renderGoods() {
     call('adminGetProducts', [A.pw]).then(function (t) { A.goods = t; if (A.tab === 'goods') renderGoods(); }).catch(function (e) { toast(String(e)); });
     return;
   }
-  $('list').innerHTML = '<div class="card hint">改完按最下面的「儲存商品」，前台約 5 分鐘內更新。「商品頁」填一樣的商品，前台會併成同一頁，用規格按鈕切換（像蝦皮）；多件價是同一頁的規格合起來算件數（例：B奶量 2 包＋B綠量 1 包＝3 件，都用 2~4 件價）。取消「上架」的商品客人看不到。<br>「代碼」會寫進訂單備註（例：礦(量)x40），已經在賣的商品請不要改代碼。</div>' +
+  $('list').innerHTML = '<div class="card hint">改完按最下面的「儲存商品」，前台約 5 分鐘內更新。「商品頁」填一樣的商品，前台會併成同一頁，客人點進去才選規格（像蝦皮）；規格按鈕上的字是「規格名稱」，沒填就用代碼；規格的排列順序就是這裡由上到下的順序，用 ↑↓ 調整。封面圖、最低購買數量、商品頁的排列順序在左邊「商品頁設定」。<br>多件價是同一頁的規格合起來算件數（例：B奶量 2 包＋B綠量 1 包＝3 件，都用 2~4 件價）。取消「上架」的商品客人看不到。<br>「代碼」會寫進訂單備註（例：礦(量)x40），已經在賣的商品請不要改代碼。</div>' +
     A.goods.map(function (p, i) {
       return '<div class="card gp' + (p.on === false ? ' off' : '') + '" data-i="' + i + '"><div class="top"><span class="id">' + esc(p.name || '新商品') + '</span>' +
-        '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (p.on === false ? '' : ' checked') + '>上架</label></div>' +
+        '<span style="margin-left:auto;display:flex;gap:4px"><button class="ghost" style="padding:4px 10px" data-mv="-1" data-mi="' + i + '" title="往上移">↑</button><button class="ghost" style="padding:4px 10px" data-mv="1" data-mi="' + i + '" title="往下移">↓</button></span><label class="sw" style="margin-left:8px"><input type="checkbox" data-k="on"' + (p.on === false ? '' : ' checked') + '>上架</label></div>' +
         '<div class="g">' + fld('品名', 'name', p.name, '', 'wide') + fld('單價（買 1 件，元）', 'price', p.price, 'number') + fld('買 2~4 件的單價（空白＝不打折）', 'price2', p.price2 || '', 'number') + fld('買 5 件以上的單價（空白＝同上一級）', 'price5', p.price5 || '', 'number') + fld('自取價（到自取點拿，空白＝同單價）', 'pick', p.pick || '', 'number') + fld('代碼' + (p.tool && p.tool !== p.code ? '（出貨工具：' + esc(p.tool) + '）' : ''), 'code', p.code) + fld('分類', 'category', p.category) +
-        fld('每單位公斤', 'kg', p.kg, 'number') + fld('單位（包／箱）', 'unit', p.unit) + fld('商品頁（同一頁的填一樣，空白＝自己一頁）', 'group', p.group || '') + fld('一行說明（用｜分隔）', 'desc', p.desc, '', 'wide') + '</div>' +
+        fld('每單位公斤', 'kg', p.kg, 'number') + fld('單位（包／箱）', 'unit', p.unit) + fld('商品頁（同一頁的填一樣，空白＝自己一頁）', 'group', p.group || '') + fld('規格名稱（規格按鈕上的字，空白＝用代碼）', 'spec', p.spec || '') + fld('一行說明（用｜分隔）', 'desc', p.desc, '', 'wide') + '</div>' +
         '<details><summary>商品介紹與圖片</summary>' +
         '<div class="f"><label>商品介紹（可換行）</label><textarea rows="4" data-k="intro">' + esc(p.intro) + '</textarea></div>' +
         '<div class="f"><label>主圖網址</label><input data-k="img" value="' + esc(p.img) + '"></div>' +
@@ -548,6 +557,12 @@ function renderGoods() {
     '<datalist id="grpList">' + A.goods.map(function (p) { return p.group; }).filter(function (g, i, a) { return g && a.indexOf(g) === i; }).map(function (g) { return '<option value="' + esc(g) + '">'; }).join('') + '</datalist>' +
     '<div class="savebar"><button id="gSave">儲存商品</button><button class="ghost" id="gAdd">＋ 新增商品</button></div>';
   $('gSave').onclick = saveGoods;
+  [].forEach.call(document.querySelectorAll('[data-mv]'), function (b) { b.onclick = function () {
+    var g = readGoods(), i = Number(b.dataset.mi), j = i + Number(b.dataset.mv); if (j < 0 || j >= g.length) return;
+    var t = g[i]; g[i] = g[j]; g[j] = t; A.goods = g; renderGoods();
+    var el = document.querySelector('.gp[data-i="' + j + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    toast('已移動，按「儲存商品」才會生效');
+  }; });
   [].forEach.call(document.querySelectorAll('.gp [data-k=group]'), function (el) { el.setAttribute('list', 'grpList'); });
   $('imGo').onclick = function () {
     var b = this; b.disabled = true;
@@ -560,7 +575,7 @@ function renderGoods() {
         }).join('') + '</table></div>';
       [].forEach.call(document.querySelectorAll('[data-imadd]'), function (bb) { bb.onclick = function () {
         var x = r[Number(bb.dataset.imadd)], g = readGoods(), kg = /量販10kg/.test(x.toolName) ? 10 : x.tool === '松' ? 1 : 20;
-        g.push({ on: false, code: x.tool, name: x.toolName, category: /豆|薯|條|破碎|超梅|小米/.test(x.toolName) ? '豆腐砂' : x.tool === '松' ? '松木砂' : '礦砂', kg: kg, unit: x.tool === '松' ? '公斤' : /量販/.test(x.toolName) ? '包' : '箱', price: '', price2: '', price5: '', pick: '', desc: '免運', intro: '', img: '', imgs: '' });
+        g.push({ on: false, code: x.tool, name: x.toolName, category: /豆|薯|條|破碎|超梅|小米/.test(x.toolName) ? '豆腐砂' : x.tool === '松' ? '松木砂' : '礦砂', kg: kg, unit: x.tool === '松' ? '公斤' : /量販/.test(x.toolName) ? '包' : '箱', price: '', price2: '', price5: '', pick: '', desc: '免運', intro: '', img: '', imgs: '', group: '', spec: '' });
         A.goods = g; renderGoods(); toast('已加到最下面（未上架）。填好價格後按「儲存商品」');
         window.scrollTo(0, document.body.scrollHeight);
       }; });
@@ -583,7 +598,43 @@ function saveGoods() {
   bad = list.filter(function (p) { return (p.price2 && p.price2 > p.price) || (p.price5 && p.price5 > (p.price2 || p.price)); })[0];
   if (bad) return toast('「' + bad.name + '」買越多應該越便宜，請檢查多件價');
   $('gSave').disabled = true;
-  call('adminSaveProducts', [A.pw, list]).then(function (t) { A.goods = t; renderGoods(); toast('商品已儲存，前台約 5 分鐘內更新'); }).catch(function (e) { $('gSave').disabled = false; toast(String(e)); });
+  call('adminSaveProducts', [A.pw, list]).then(function (t) { A.goods = t; A.pages = null; renderGoods(); toast('商品已儲存，前台約 5 分鐘內更新'); }).catch(function (e) { $('gSave').disabled = false; toast(String(e)); });
+}
+
+// ---- 商品頁設定：前台卡片的順序、封面、標題、介紹、最低購買數量 ----
+function readPages() {
+  return [].map.call(document.querySelectorAll('.pgc'), function (card) {
+    var o = JSON.parse(card.dataset.base);
+    [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.value.trim(); });
+    o.min = Number(o.min) || 0; return o;
+  });
+}
+function renderPages() {
+  if (!A.pages) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetPages', [A.pw]).then(function (t) { A.pages = t; if (A.tab === 'pages') renderPages(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  $('list').innerHTML = '<div class="card hint">這裡一格就是前台的一張商品卡片。由上到下就是前台的排列順序（同一個分類裡），用 ↑↓ 調整。全部都可以不填：標題沒填用商品頁名稱，封面圖沒填用第一個規格的主圖。<br>「最低購買數量」是這一頁所有規格合起來算，例如填 20，客人這一頁要買滿 20 件才能結帳（不同規格可以搭配）；填 0 或空白＝不限制。<br>要把商品放進哪一頁、改規格名稱，請到左邊「商品」。</div>' +
+    A.pages.map(function (g, i) {
+      var base = { key: g.key, name: g.name, category: g.category, codes: g.codes, single: g.single };
+      return '<div class="card pgc" data-i="' + i + '" data-base="' + esc(JSON.stringify(base)) + '"><div class="top"><span class="id">' + esc(g.name) + '</span><span class="hint" style="margin:0 0 0 8px">' + esc(g.category) + '</span>' +
+        '<span style="margin-left:auto;display:flex;gap:4px"><button class="ghost" style="padding:4px 10px" data-pmv="-1" data-pi="' + i + '">↑</button><button class="ghost" style="padding:4px 10px" data-pmv="1" data-pi="' + i + '">↓</button></span></div>' +
+        '<div class="hint" style="margin:0 0 8px">' + (g.single ? '單一商品：' : g.codes.length + ' 種規格：') + esc(g.codes.join('、')) + '</div>' +
+        '<div class="g">' + fld('前台顯示的標題（空白＝' + esc(g.name) + '）', 'title', g.title || '', '', 'wide') + fld('最低購買數量（0＝不限制）', 'min', g.min || '', 'number') + fld('封面圖網址（https，空白＝第一個規格的主圖）', 'img', g.img || '', '', 'wide') + '</div>' +
+        '<div class="f"><label>這一頁共用的介紹（300 字內，會顯示在各規格自己的介紹上面）</label><textarea rows="2" data-k="intro">' + esc(g.intro || '') + '</textarea></div></div>';
+    }).join('') + '<div class="savebar"><button id="pgSave">儲存商品頁設定</button></div>';
+  [].forEach.call(document.querySelectorAll('[data-pmv]'), function (b) { b.onclick = function () {
+    var g = readPages(), i = Number(b.dataset.pi), j = i + Number(b.dataset.pmv); if (j < 0 || j >= g.length) return;
+    var t = g[i]; g[i] = g[j]; g[j] = t; A.pages = g; renderPages();
+    var el = document.querySelector('.pgc[data-i="' + j + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+  }; });
+  $('pgSave').onclick = function () {
+    var list = readPages(), bad = list.filter(function (x) { return x.img && !/^https:\/\//.test(x.img); })[0];
+    if (bad) return toast('「' + bad.name + '」的封面圖要是 https:// 開頭的圖片網址');
+    var b = this; b.disabled = true;
+    call('adminSavePages', [A.pw, list]).then(function (t) { A.pages = t; renderPages(); toast('商品頁設定已儲存，前台重新整理就會看到'); }).catch(function (e) { b.disabled = false; toast(String(e)); });
+  };
 }
 
 // ---- 優惠券 ----
