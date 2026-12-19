@@ -56,7 +56,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -90,6 +90,8 @@ function call(fn, args) {
         return ok(TEXT_DEFS.map(function (d) { return { key: d[0], value: cur.hasOwnProperty(d[0]) ? cur[d[0]] : d[1], label: d[2], def: d[1] }; }));
       }
       if (fn === 'adminGetPromo' || fn === 'adminSavePromo') { if (fn === 'adminSavePromo') demoSet('m943', { fullMin: Number(args[1].fullMin) || 0, fullOff: Number(args[1].fullOff) || 0, fullUntil: args[1].fullUntil || '', firstOff: Number(args[1].firstOff) || 0 }); return ok(demoGet('m943', { fullMin: 0, fullOff: 0, fullUntil: '', firstOff: 0 })); }
+      if (fn === 'adminRebuyList') return ok({ today: '2026/12/19', total: 2, site: SITE_URL, rows: [{ account: 'demo1', name: '王小明', phone: '0912345678', lastDate: '2026/11/20', note: '20松x2', source: '943', staff: '', n: 4, lastKg: 40, rate: '1.2', due: '2026/12/15', late: true, line: true }, { account: 'demo2', name: '林小美', phone: '', lastDate: '2026/12/01', note: '礦(量)x20', source: '官網', staff: 'P001', n: 1, lastKg: 20, rate: '0.8（平均值）', due: '2026/12/26', late: false, line: false }] });
+      if (fn === 'adminLineMenu' || fn === 'adminSaveLiff') return ok({ hasToken: true, ok: true, name: '示範帳號', quota: 200, used: 0, hookReady: true, bound: 0, menu: true, liffId: fn === 'adminSaveLiff' ? args[1] : '' });
       if (fn === 'adminGetLine' || fn === 'adminSaveLine') return ok({ hasToken: fn === 'adminSaveLine' && !!args[1], ok: true, name: '示範帳號', quota: 200, used: 0, hookReady: true, bound: 0 });
       if (fn === 'adminGetProducts') return ok(demoGet('p943', DEMO_PRODUCTS));
       if (fn === 'adminSaveProducts') { demoSet('p943', args[1]); return ok(args[1]); }
@@ -116,7 +118,7 @@ function call(fn, args) {
 }
 
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
-var OWNER_TABS = ['G', 'F', 'C', 'M', 'T', 'X', 'A', 'L'];
+var OWNER_TABS = ['G', 'F', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
 function render() {
   var d = A.data;
   var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), check: d.pending.filter(function (o) { return !o.canShip && o.check; }), wait: d.pending.filter(function (o) { return !o.canShip && !o.check; }), shipped: d.shipped };
@@ -124,10 +126,11 @@ function render() {
   var owner = !d.me || d.me.owner, sales = !!d.me && d.me.role === '業務';
   OWNER_TABS.forEach(function (k) { $('tab' + k).style.display = owner ? '' : 'none'; });
   $('tabP').style.display = owner || sales ? '' : 'none'; $('tabP').textContent = sales ? '我的業績' : '業績';
-  ['R', 'K', 'W', 'S', 'P', 'G', 'F', 'C', 'M', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'K', 'W', 'S', 'P', 'G', 'F', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
   if (A.tab === 'promo') return renderPromo();
+  if (A.tab === 'rebuy') return renderRebuy();
   if (A.tab === 'accounts') return renderAccounts();
   if (A.tab === 'log') return renderLog();
   if (A.tab === 'texts') return renderTexts();
@@ -158,7 +161,8 @@ function render() {
       (live ? '<div class="act">' +
         (cod ? '' : (paid ? '<button class="ghost" data-a="unpaid" data-id="' + id + '">取消收款</button>' : '<button class="ok" data-a="paid" data-id="' + id + '">收款完成</button>')) +
         (o.canShip ? '<button data-a="ship" data-id="' + id + '">出貨</button>' : '') +
-        '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
+        '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button><button class="ghost" data-a="msg" data-id="' + id + '">複製通知文字</button></div>'
+        : '<div class="act"><button class="ghost" data-a="msg" data-id="' + id + '">' + (o.shipped ? '複製出貨通知文字' : '複製通知文字') + '</button></div>') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
   if ($('sfPick')) $('sfPick').onchange = function () { A.sf = this.value; render(); };
   if ($('bkGo')) {
@@ -235,22 +239,60 @@ function renderSettings() {
     '<div class="savebar"><button id="xSave">儲存匯款設定</button></div>' +
     '<div class="card" id="lnCard"><div class="top"><span class="id">LINE 出貨通知</span></div><div class="hint" id="lnState">讀取中…</div>' +
     '<div class="f"><label>Channel access token（貼上後按儲存；只會存起來，不會再顯示）</label><input type="password" id="lnTok" autocomplete="off" placeholder="到 LINE Developers Console 的 Messaging API 分頁最下面按 Issue 後複製"></div>' +
-    '<div class="act"><button id="lnSave">儲存 LINE 金鑰</button><button class="ghost" id="lnOff">關閉 LINE 通知</button></div></div>';
+    '<div class="act"><button id="lnSave">儲存 LINE 金鑰</button><button class="ghost" id="lnOff">關閉 LINE 通知</button><button class="ghost" id="lnMenu">建立／更新聊天室選單</button></div>' +
+    '<div class="f" style="margin-top:10px"><label>LINE 登入用的 LIFF ID（格式像 2001234567-AbCdEfGh；空白＝不開放 LINE 登入）</label><input id="lnLiff" autocomplete="off"></div>' +
+    '<div class="act"><button class="ghost" id="lnLiffSave">儲存 LIFF ID</button></div></div>';
   var lnShow = function (r) {
     if (!$('lnState')) return;
     $('lnState').innerHTML = !r.hasToken ? '還沒設定。設定後，客人下單完成頁會出現「用 LINE 收出貨通知」按鈕，出貨時自動用 LINE 通知有綁定的客人。'
-      : '✓ 已連上官方帳號「' + esc(r.name || '') + '」。已綁定 ' + r.bound + ' 位客人。' + (r.quota ? '本月推播額度 ' + r.quota + ' 則，已用 ' + (r.used || 0) + ' 則。' : '') + (r.hookReady ? '' : '<br>⚠ Webhook 還沒設定，客人按綁定不會有反應。');
+      : '✓ 已連上官方帳號「' + esc(r.name || '') + '」。已綁定 ' + r.bound + ' 位客人。' + (r.quota ? '本月推播額度 ' + r.quota + ' 則，已用 ' + (r.used || 0) + ' 則。' : '') + (r.hookReady ? '' : '<br>⚠ Webhook 還沒設定，客人按綁定不會有反應。') +
+        '<br>聊天室選單：' + (r.menu ? '已建立' : '還沒建立') + '　LINE 登入：' + (r.liffId ? '已開放' : '還沒開放');
+    if ($('lnLiff') && document.activeElement !== $('lnLiff')) $('lnLiff').value = r.liffId || '';
   };
   call('adminGetLine', [A.pw]).then(lnShow).catch(function (e) { if (!$('lnState')) return; if (/不支援/.test(String(e))) $('lnCard').style.display = 'none'; else $('lnState').textContent = String(e); });
   var lnSend = function (tok) { call('adminSaveLine', [A.pw, tok]).then(function (r) { $('lnTok').value = ''; lnShow(r); toast(tok ? 'LINE 已連上' : 'LINE 通知已關閉'); }).catch(function (e) { toast(String(e)); }); };
   $('lnSave').onclick = function () { var v = $('lnTok').value.trim(); if (!v) return toast('請先貼上 Channel access token'); lnSend(v); };
   $('lnOff').onclick = function () { lnSend(''); };
+  $('lnMenu').onclick = function () { var b = this; b.disabled = true; call('adminLineMenu', [A.pw]).then(function (r) { b.disabled = false; lnShow(r); toast('聊天室選單已更新，客人重開聊天室就看得到'); }).catch(function (e) { b.disabled = false; toast(String(e)); }); };
+  $('lnLiffSave').onclick = function () { call('adminSaveLiff', [A.pw, $('lnLiff').value.trim()]).then(function (r) { lnShow(r); toast(r.liffId ? 'LINE 登入已開放' : 'LINE 登入已關閉'); }).catch(function (e) { toast(String(e)); }); };
   $('xSave').onclick = function () {
     var o = readCards('.st1')[0];
     if (!o.account) return toast('請填匯款帳號');
     this.disabled = true;
     call('adminSaveSettings', [A.pw, o]).then(function (r) { A.settings = r; renderSettings(); toast('已儲存，前台馬上生效'); }).catch(function (e) { $('xSave').disabled = false; toast(String(e)); });
   };
+}
+// 給員工貼到 LINE 聊天室的通知文字（手動貼上送出不算推播額度）
+function noticeText(o) {
+  var who = String(o.name || '').replace(/^9/, ''), head = who + ' 你好，訂單 ' + o.id;
+  if (o.shipped) return head + ' 今天已經交給貨運，一般 1 到 2 個工作天送達，偏遠地區會多 1 到 2 天。' + (o.pay === '貨到付款' ? '\n收貨時請準備 $' + o.amount + ' 交給司機。' : '') + '\n有問題直接在這裡留言就可以。';
+  if (o.pay === '貨到付款') return head + ' 已收到，預計 ' + o.date + ' 出貨，出貨時再通知你。\n收貨時請準備 $' + o.amount + ' 交給司機。';
+  if (o.status === '已收款') return head + ' 已收到你的款項 $' + o.amount + '，預計 ' + o.date + ' 出貨，出貨時再通知你。謝謝！';
+  if (o.last5) return head + ' 已收到你回報的末5碼 ' + o.last5 + '，我們對帳後就安排出貨。';
+  return head + ' 還沒收到匯款資料喔。匯款 $' + o.amount + ' 後，直接在這裡回覆帳號末5碼就可以，我們收到就安排出貨。';
+}
+// ---- 回購名單 ----
+function renderRebuy() {
+  if (!A.rebuy) {
+    $('list').innerHTML = '<div class="card hint">讀取中…（客人多，大約 5 到 10 秒）</div>';
+    call('adminRebuyList', [A.pw]).then(function (t) { A.rebuy = t; if (A.tab === 'rebuy') renderRebuy(); }).catch(function (e) { $('list').innerHTML = '<div class="card hint">' + esc(String(e)) + '</div>'; });
+    return;
+  }
+  var d = A.rebuy, rows = d.rows || [];
+  $('list').innerHTML = '<div class="card hint">這裡列出「預估快用完」的客人：預估用完日在 3 週前到 10 天後之間。算法是用每位客人過去的下單間隔和公斤數算出每天用量，再用最後一次買的公斤數推算。只買過一次的客人用全體平均用量估。資料每天凌晨 4 點更新。' +
+    (d.note ? '<br>' + esc(d.note) : '<br>共 ' + (d.total || 0) + ' 位' + (d.total > rows.length ? '（先顯示最早到期的 ' + rows.length + ' 位）' : '') + '。有 LINE 標記的可以直接在官方 LINE 聊天室找到他。') + '</div>' +
+    rows.map(function (r, i) {
+      return '<div class="card"><div class="top"><span class="id">' + esc(r.name || r.account) + '</span><span class="st ' + (r.late ? 'wait' : 'rep') + '">' + (r.late ? '應該用完了 ' : '快用完 ') + esc(r.due) + '</span>' + (r.line ? '<span class="st paid">LINE</span>' : '') + '</div>' +
+        '<div class="row"><b>帳號</b>' + esc(r.account) + '　' + (r.phone ? '<a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a>' : '<span class="hint">沒有真實電話（蝦皮轉接）</span>') + (r.staff ? '　<b style="margin-left:8px">業務</b>' + esc(r.staff) : '') + '</div>' +
+        '<div class="row"><b>上次</b>' + esc(r.lastDate) + ' 買 ' + esc(r.lastKg) + ' 公斤　共 ' + esc(r.n) + ' 次　每天約 ' + esc(r.rate) + ' 公斤</div>' +
+        (r.note ? '<div class="row"><b>品項</b>' + esc(r.note) + '</div>' : '') +
+        '<div class="act"><button class="ghost" data-rb="' + i + '">複製提醒文字</button></div></div>';
+    }).join('') + (rows.length ? '' : '<div class="card hint">目前沒有快用完的客人。</div>') + '<div class="savebar"><button class="ghost" id="rbReload">重新整理</button></div>';
+  $('rbReload').onclick = function () { A.rebuy = null; renderRebuy(); };
+  [].forEach.call(document.querySelectorAll('[data-rb]'), function (b) { b.onclick = function () {
+    var r = rows[Number(b.dataset.rb)], t = (r.name || '') + ' 你好，上次（' + r.lastDate + '）買的貓砂差不多快用完了嗎？要再訂的話，從這裡下單會自動帶出上次的資料：\n' + (d.site || SITE_URL);
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('已複製提醒文字'); }, function () { toast('複製失敗'); });
+  }; });
 }
 // ---- 促銷 ----
 function renderPromo() {
@@ -485,6 +527,11 @@ document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t)
 $('list').onclick = function (e) {
   var b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.a) return;
   var id = b.dataset.id, a = b.dataset.a;
+  if (a === 'msg') {
+    var m = A.data.pending.concat(A.data.shipped).filter(function (x) { return x.id === id; })[0], t = noticeText(m);
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('已複製，到 LINE 聊天室貼上送出（手動回覆不算額度）'); }, function () { toast('複製失敗'); });
+    return;
+  }
   if (a === 'copy') {
     var o = A.data.pending.filter(function (x) { return x.id === id; })[0];
     if (navigator.clipboard) navigator.clipboard.writeText(o.copyText).then(function () { toast('已複製'); }, function () { toast('複製失敗'); });

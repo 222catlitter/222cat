@@ -139,6 +139,7 @@
       <button class="btn" id="qBtn">帶入</button>
     </div>
     <div class="hint" id="qHint" data-t="oldHint">輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。</div>
+    <div id="lineLoginBox" style="display:none;margin-top:10px"><button class="line-btn" id="lineLoginBtn" style="width:100%;border:0;cursor:pointer" onclick="lineLoginGo()">用 LINE 登入，自動帶入上次資料</button><div class="hint" id="lineLoginHint" style="margin-top:6px">登入時會順便加入我們的官方 LINE，出貨通知和訂單問題都在 LINE 處理。不用 LINE 也可以直接在上面輸入帳號。</div></div>
     <div id="matches"></div>
     <div style="margin-top:8px"><a href="javascript:void 0" onclick="openQO()" style="color:#ee4d2d;font-size:13px">🔎 查訂單／補填匯款末5碼</a></div>
   </section>
@@ -329,7 +330,7 @@ function init() {
   else $('grid').innerHTML = '<div class="hint" style="grid-column:1/-1;text-align:center;padding:30px 0"><span class="spin" style="border-color:#ee4d2d;border-top-color:transparent"></span> 商品載入中…</div>';
   loadStore().then(applyStore).catch(function (e) { if (!S.products.length) toast('載入失敗：' + e); });
   function applyStore(d) {
-    S.bank = d.bank; S.codFee = d.codFee || 0; S.promo = d.promo || null; promoBar(); S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
+    S.bank = d.bank; S.codFee = d.codFee || 0; S.promo = d.promo || null; promoBar(); S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || ''; lineInit(d.liffId || '');
     applyTexts(d.texts);
     $('qn').style.display = S.requireName ? '' : 'none';
     var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
@@ -427,7 +428,8 @@ function lookup() {
     if (r.staff && r.staff !== S.staff) { switchStaff(r.staff).then(function () { fill(r); }, function () { fill(r); }); return; }
     fill(r);
   }).catch(function (e) { b.disabled = false; b.textContent = '帶入'; toast('查詢失敗：' + e); });
-  function fill(r) {
+}
+function fill(r) {
     S.cart = {};
     r.items.forEach(function (it) { if (prod(it.code)) S.cart[it.code] = it.qty; });
     $('name').value = r.name; $('phone').value = r.phone || ''; $('address').value = r.address; $('remark').value = r.remark || '';
@@ -440,7 +442,36 @@ function lookup() {
       '<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="openCheckout()">照上次再買一次</button><button class="btn ghost" onclick="clearOld()">清除</button></div></div>';
     var first = r.items[0] && prod(r.items[0].code); if (first) S.cat = first.category;
     render(); toast('已帶入上次的資料');
-  }
+}
+// ---- 用 LINE 登入（LIFF）：後台有設定 LIFF ID 才會出現按鈕 ----
+function lineInit(id) {
+  if (!id || S.liffId === id) return;
+  S.liffId = id;
+  var sc = document.createElement('script'); sc.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+  sc.onload = function () {
+    liff.init({ liffId: id }).then(function () {
+      $('lineLoginBox').style.display = '';
+      if (liff.isLoggedIn()) lineLoggedIn();
+    }).catch(function () { });
+  };
+  document.head.appendChild(sc);
+}
+function lineLoginGo() { if (window.liff && !liff.isLoggedIn()) liff.login({ redirectUri: location.href }); else if (window.liff) lineLoggedIn(); }
+function lineLoggedIn() {
+  var tok = liff.getIDToken(); if (!tok) return;
+  var b = $('lineLoginBtn'); b.disabled = true; b.textContent = '讀取你的資料中…';
+  api('lineLogin', { idToken: tok }).then(function (r) {
+    S.lu = r.lu;
+    b.textContent = '✓ 已用 LINE 登入' + (r.lineName ? '（' + r.lineName + '）' : '');
+    if (!r.found) { $('lineLoginHint').textContent = '登入成功。這是你第一次用 LINE 下單，填一次收件資料，下次登入就會自動帶入。'; if (r.lineName && !$('name').value) $('name').value = r.lineName; return; }
+    var c = r.customer;
+    $('q').value = c.account; $('account').value = c.account; $('lineLoginHint').textContent = '';
+    if (c.staff && c.staff !== S.staff) switchStaff(c.staff).then(function () { fill(c); }, function () { fill(c); }); else fill(c);
+  }).catch(function (e) {
+    b.disabled = false; b.textContent = '用 LINE 登入，自動帶入上次資料';
+    if (/驗證失敗/.test(String(e))) { try { liff.logout(); } catch (x) { } }
+    toast(String(e));
+  });
 }
 function clearOld() {
   ['q', 'qn', 'name', 'phone', 'address', 'remark', 'account', 'email'].forEach(function (id) { $(id).value = ''; });
@@ -498,7 +529,8 @@ function showFees() {
 
 function submit() {
   var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' };
+    remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', lu: S.lu || '' };
+  if (!o.account && S.lu) { o.account = 'line' + S.lu.slice(1, 11); $('account').value = o.account; } // 用 LINE 登入的新客人沒有蝦皮帳號，自動給一個
   if (!o.account) return toast('請填寫蝦皮帳號');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
