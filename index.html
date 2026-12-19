@@ -113,6 +113,7 @@
   .p .pic,.p .pn{cursor:pointer}
   .dimg{display:block;width:100%;margin-top:10px;border-radius:4px}
   .pic img,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #chatBtn{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:#fff;color:#ee4d2d;border:1px solid #ee4d2d;border-radius:22px;padding:9px 14px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2);text-decoration:none;display:flex;align-items:center;gap:5px}
   .line-btn{display:block;text-align:center;background:#06c755;color:#fff;border-radius:2px;padding:14px;font-size:16px;text-decoration:none;font-weight:700}
   @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.tabs{top:70px}}
 </style>
@@ -626,6 +627,19 @@ function ppAdd(buy) {
   if (buy) openCheckout(); else toast('已加入購物車');
 }
 init();
+</script>
+<a id="chatBtn" href="#" target="_blank" rel="noopener" onclick="this.href=chatUrl()">💬 聊聊</a>
+<script>
+var LINE_OA = '@506rvkzv';
+function chatText() {
+  var on = function (id) { var e = document.getElementById(id); return e && e.classList.contains('on'); };
+  if (on('doneSheet') && S.done && S.done.orderId) return '我想詢問訂單 ' + S.done.orderId;
+  if (on('qo')) return '我想詢問訂單' + (document.getElementById('qoAcc').value.trim() ? '（蝦皮帳號 ' + document.getElementById('qoAcc').value.trim() + '）' : '');
+  if (on('pp') && S.pp && prod(S.pp)) return '我想詢問：' + prod(S.pp).name;
+  if (on('checkout')) { var a = Object.keys(S.cart).map(function (k) { var p = prod(k); return p ? p.name + ' x ' + S.cart[k] : ''; }).filter(String); return '我想詢問：' + (a.length ? a.join('、') : '下單問題'); }
+  return '你好，我想詢問貓砂';
+}
+function chatUrl() { return 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_OA) + '/?' + encodeURIComponent(chatText()); }
 </script>
 </body>
 </html>
