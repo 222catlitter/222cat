@@ -237,10 +237,11 @@ function renderSettings() {
     '<div class="f"><label>Channel access token（貼上後按儲存；只會存起來，不會再顯示）</label><input type="password" id="lnTok" autocomplete="off" placeholder="到 LINE Developers Console 的 Messaging API 分頁最下面按 Issue 後複製"></div>' +
     '<div class="act"><button id="lnSave">儲存 LINE 金鑰</button><button class="ghost" id="lnOff">關閉 LINE 通知</button></div></div>';
   var lnShow = function (r) {
+    if (!$('lnState')) return;
     $('lnState').innerHTML = !r.hasToken ? '還沒設定。設定後，客人下單完成頁會出現「用 LINE 收出貨通知」按鈕，出貨時自動用 LINE 通知有綁定的客人。'
       : '✓ 已連上官方帳號「' + esc(r.name || '') + '」。已綁定 ' + r.bound + ' 位客人。' + (r.quota ? '本月推播額度 ' + r.quota + ' 則，已用 ' + (r.used || 0) + ' 則。' : '') + (r.hookReady ? '' : '<br>⚠ Webhook 還沒設定，客人按綁定不會有反應。');
   };
-  call('adminGetLine', [A.pw]).then(lnShow).catch(function (e) { if (/不支援/.test(String(e))) $('lnCard').style.display = 'none'; else $('lnState').textContent = String(e); });
+  call('adminGetLine', [A.pw]).then(lnShow).catch(function (e) { if (!$('lnState')) return; if (/不支援/.test(String(e))) $('lnCard').style.display = 'none'; else $('lnState').textContent = String(e); });
   var lnSend = function (tok) { call('adminSaveLine', [A.pw, tok]).then(function (r) { $('lnTok').value = ''; lnShow(r); toast(tok ? 'LINE 已連上' : 'LINE 通知已關閉'); }).catch(function (e) { toast(String(e)); }); };
   $('lnSave').onclick = function () { var v = $('lnTok').value.trim(); if (!v) return toast('請先貼上 Channel access token'); lnSend(v); };
   $('lnOff').onclick = function () { lnSend(''); };
