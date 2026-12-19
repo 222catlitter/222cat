@@ -41,6 +41,9 @@
   .match{border:1px solid var(--o);background:var(--ol);border-radius:4px;padding:10px 12px;margin-top:10px;cursor:pointer}
   .match b{color:var(--o)}
   .match .row{font-size:13px;color:#555;margin-top:3px}
+  .oi{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #f3c4b6;font-size:13px}
+  .oi .onm{flex:1;min-width:0;color:#333}.oi .onm small{color:#999}
+  .oi .qty{flex:none}.oi .os{flex:none;min-width:58px;text-align:right;color:var(--o)}
   .tabs{display:flex;gap:0;background:#fff;position:sticky;top:70px;z-index:10;border-bottom:1px solid var(--bd);margin:0 -10px 10px;padding:0 10px;overflow-x:auto}
   .tab{flex:1;min-width:80px;padding:12px 8px;text-align:center;border:0;background:none;font-size:15px;color:#555;border-bottom:2px solid transparent}
   .tab.on{color:var(--o);border-color:var(--o);font-weight:700}
@@ -372,6 +375,24 @@ function render() {
   }).join('');
   var n = 0; Object.keys(S.cart).forEach(function (k) { n += S.cart[k]; });
   $('cnt').textContent = n; $('total').textContent = money(cartTotal());
+  oldBox();
+}
+// 舊客卡片裡的購物清單：可以直接加減數量，加訂的商品也會一起出現
+function oldBox() {
+  var el = $('oldItems'); if (!el) return;
+  var ks = Object.keys(S.cart);
+  el.innerHTML = ks.length ? ks.map(function (k) {
+    var p = prod(k); if (!p) return ''; var c = esc(k), q = S.cart[k];
+    return '<div class="oi"><span class="onm">' + esc(p.name) + '<br><small>' + money(unitPrice(p, q)) + ' /' + esc(p.unit) + '</small></span>' +
+      '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' +
+      '<b class="os">' + money(unitPrice(p, q) * q) + '</b></div>';
+  }).join('') + '<div class="oi" style="border:0"><span class="onm">合計（免運）</span><b class="os" style="font-size:16px">' + money(cartTotal()) + '</b></div>'
+    : '<div class="row">購物車是空的，按「＋加訂其它商品」挑選</div>';
+}
+function shopMore() {
+  closeSheet();
+  var t = $('tabs'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('選好後按下方「去結帳」，會和上次的一起算');
 }
 function add(c, d) { setQ(c, (S.cart[c] || 0) + d); }
 function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); }
@@ -437,9 +458,10 @@ function fill(r) {
     var items = r.items.map(function (it) { var p = prod(it.code); return (p ? p.name.replace(/\s*\d+公斤$/, '') : it.code) + ' x' + it.qty; }).join('、') || '（上次的品項對不到，請自己選）';
     $('qHint').textContent = '已帶入上次（' + r.lastDate + '）的資料，可以直接結帳，也可以調整。';
     $('matches').innerHTML = '<div class="match" style="cursor:default"><b>' + esc(r.name) + '</b>　' + esc(r.phone || '請補手機號碼') +
-      '<div class="row">📍 ' + esc(r.address) + '</div><div class="row">🛒 ' + esc(items) + '</div>' +
+      '<div class="row">📍 ' + esc(r.address) + '</div>' +
       (r.remark ? '<div class="row">📝 ' + esc(r.remark) + '</div>' : '') +
-      '<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" onclick="openCheckout()">照上次再買一次</button><button class="btn ghost" onclick="clearOld()">清除</button></div></div>';
+      '<div class="row" style="margin-top:8px">🛒 上次買的（可以加減數量）' + (Object.keys(S.cart).length ? '' : '：' + esc(items)) + '</div><div id="oldItems"></div>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="openCheckout()">去結帳</button><button class="btn ghost" onclick="shopMore()">＋加訂其它商品</button><button class="btn ghost" onclick="clearOld()">清除</button></div></div>';
     var first = r.items[0] && prod(r.items[0].code); if (first) S.cat = first.category;
     render(); toast('已帶入上次的資料');
 }
@@ -491,7 +513,8 @@ function renderLines() {
     var p = prod(k); if (!p) return ''; var c = esc(k);
     return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(unitPrice(p, S.cart[k])) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + '</small></span>' +
       '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(unitPrice(p, S.cart[k]) * S.cart[k]) + '</span></div>';
-  }).join('') + '<div class="line"><span>運費</span><span style="color:#26aa99">免運</span></div><div id="feeLines"></div>';
+  }).join('') + '<div class="line"><span><a href="javascript:void 0" onclick="shopMore()" style="color:var(--o)">＋加訂其它商品</a></span><span></span></div>' +
+    '<div class="line"><span>運費</span><span style="color:#26aa99">免運</span></div><div id="feeLines"></div>';
   showFees(); quote();
   if (!Object.keys(S.cart).length) closeSheet();
 }
