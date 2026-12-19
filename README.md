@@ -8,7 +8,7 @@
 ## 開啟網址
 1. Settings → General → 最下面 Change repository visibility → 改成 Public
 2. Settings → Pages → Branch 選 `main`、資料夾 `/ (root)` → Save
-3. 幾分鐘後網址是 https://520catlitter.github.io/520cat/
+3. 幾分鐘後網址是 https://222catlitter.github.io/222cat/
 
 ## 接上試算表
 Apps Script 部署完成後，把 `index.html` 和 `admin.html` 裡的 `var API_URL = '';` 改成部署網址（`…/exec`）。
