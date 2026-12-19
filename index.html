@@ -56,6 +56,7 @@
   .pi{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}
   .pn{font-size:14px;line-height:1.3;height:2.6em;overflow:hidden}
   .pd{font-size:11px;color:var(--mu)}
+  .vchips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.vchip{border:1px solid var(--bd);background:#fff;color:#333;padding:3px 7px;font-size:12px;border-radius:2px;cursor:pointer;line-height:1.3}.vchip.on{border-color:var(--o);color:var(--o);background:var(--ol)}
   .pr{color:var(--o);font-size:18px;font-weight:600}.pr small{font-size:12px}
   .qty{display:flex;align-items:center;border:1px solid var(--bd);border-radius:2px;width:max-content;margin-top:auto}
   .qty button{width:34px;height:32px;border:0;background:#fff;font-size:18px;color:#555}
@@ -94,6 +95,8 @@
   .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;z-index:99;display:none;max-width:80%;text-align:center}
   .notice{background:#fff4f1;border-bottom:1px solid #ffd0c2;color:#d73211;font-size:14px;padding:8px 12px;text-align:center}
   .logo{overflow:hidden;white-space:nowrap}
+  .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .logo.wide{width:auto;height:46px;border-radius:6px;padding:2px 6px;max-width:62vw}.logo.wide img{width:auto;height:100%;object-fit:contain;border-radius:0}
   .demo{background:#fffbe6;border:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -241,7 +244,7 @@ function post(fn, args) {
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw j.error; return j.data; }, function (e) { throw (e && e.message) || '連線失敗，請再試一次'; });
 }
-var TEXT_DEFAULTS = {"keyPlaceholder": "手機末 3 碼（蝦皮舊客填收件人姓名）", "logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
+var TEXT_DEFAULTS = {"logoImg": "", "keyPlaceholder": "手機末 3 碼（蝦皮舊客填收件人姓名）", "logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
 var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '', texts: TEXT_DEFAULTS };
 
 // ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
@@ -252,7 +255,7 @@ function api(fn, arg) {
     setTimeout(function () { try { ok(DEMO[fn](arg)); } catch (e) { bad(e.message); } }, 400);
   });
 }
-var DEMO_PRODUCTS = [{"on": true, "code": "20松", "name": "台灣松木砂 20公斤", "category": "松木砂", "kg": 20, "unit": "包", "price": 269, "desc": "自家工廠生產｜無漂白木屑砂｜免運", "intro": "台灣松木砂 20公斤\n・自家工廠生產\n・無漂白木屑砂\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-23030-jllt08kchkov90.webp", "imgs": ""}, {"on": true, "code": "大(量)", "name": "活性炭大球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭大球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "礦(量)", "name": "活性炭小球砂 量販包 20公斤", "category": "礦砂", "kg": 20, "unit": "包", "price": 268, "desc": "量販牛皮紙袋｜免運", "intro": "活性炭小球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp"}, {"on": true, "code": "大球", "name": "活性炭大球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 360, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭大球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "礦砂", "name": "活性炭小球砂 4包裝 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 350, "desc": "5公斤x4 小包裝｜免運", "intro": "活性炭小球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "無塵", "name": "5號無塵砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 740, "desc": "免運", "intro": "5號無塵砂 20公斤\n・免運", "img": "https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp", "imgs": ""}, {"on": true, "code": "7號", "name": "7號薰衣草沸石砂 20公斤", "category": "礦砂", "kg": 20, "unit": "箱", "price": 620, "desc": "免運", "intro": "7號薰衣草沸石砂 20公斤\n・免運", "img": "https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png", "imgs": ""}, {"on": true, "code": "A奶", "name": "A級條型豆腐砂 奶香 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 奶香 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "A綠", "name": "A級條型豆腐砂 綠茶 20公斤", "category": "豆腐砂", "kg": 20, "unit": "箱", "price": 760, "desc": "可沖馬桶｜免運", "intro": "A級條型豆腐砂 綠茶 20公斤\n・可沖馬桶\n・免運", "img": "", "imgs": ""}, {"on": true, "code": "B奶量", "name": "B級奶香豆腐砂 量販 10公斤", "category": "豆腐砂", "kg": 10, "unit": "包", "price": 450, "desc": "量販包｜免運", "intro": "B級奶香豆腐砂 量販 10公斤\n・量販包\n・免運", "img": "", "imgs": ""}];
+var DEMO_PRODUCTS = [{"on":true,"code":"20松","name":"台灣松木砂 20公斤","category":"松木砂","kg":20,"unit":"包","price":269,"desc":"自家工廠生產｜無漂白木屑砂｜免運","intro":"台灣松木砂 20公斤\n・自家工廠生產\n・無漂白木屑砂\n・免運","img":"https://down-tw.img.susercontent.com/file/tw-11134207-23030-jllt08kchkov90.webp","imgs":"","group":""},{"on":true,"code":"大(量)","name":"活性炭大球砂 量販包 20公斤","category":"礦砂","kg":20,"unit":"包","price":268,"desc":"量販牛皮紙袋｜免運","intro":"活性炭大球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運","img":"https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp","imgs":"https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp","group":"球砂量販包"},{"on":true,"code":"礦(量)","name":"活性炭小球砂 量販包 20公斤","category":"礦砂","kg":20,"unit":"包","price":268,"desc":"量販牛皮紙袋｜免運","intro":"活性炭小球砂 量販包 20公斤\n・量販牛皮紙袋\n・免運","img":"https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp","imgs":"https://down-tw.img.susercontent.com/file/tw-11134207-7rasb-m5jldyhmi4aeab.webp\nhttps://down-tw.img.susercontent.com/file/c2d3e827c3c8dbfd9e3e6625301f6036.webp","group":"球砂量販包"},{"on":true,"code":"大球","name":"活性炭大球砂 4包裝 20公斤","category":"礦砂","kg":20,"unit":"箱","price":360,"desc":"5公斤x4 小包裝｜免運","intro":"活性炭大球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運","img":"","imgs":"","group":"礦砂小包裝"},{"on":true,"code":"礦砂","name":"活性炭小球砂 4包裝 20公斤","category":"礦砂","kg":20,"unit":"箱","price":350,"desc":"5公斤x4 小包裝｜免運","intro":"活性炭小球砂 4包裝 20公斤\n・5公斤x4 小包裝\n・免運","img":"","imgs":"","group":"礦砂小包裝"},{"on":true,"code":"無塵","name":"5號無塵砂 20公斤","category":"礦砂","kg":20,"unit":"箱","price":740,"desc":"免運","intro":"5號無塵砂 20公斤\n・免運","img":"https://down-tw.img.susercontent.com/file/tw-11134207-7rasg-m5jldylsc112ca.webp","imgs":"","group":"礦砂小包裝"},{"on":true,"code":"7號","name":"7號薰衣草沸石砂 20公斤","category":"礦砂","kg":20,"unit":"箱","price":620,"desc":"免運","intro":"7號薰衣草沸石砂 20公斤\n・免運","img":"https://www.catlitterfactory880.com/wp-content/uploads/2023/04/%E8%B2%93%E7%A0%82%E7%B6%B2%E7%AB%99%E7%94%A8%E7%9A%84%E5%9C%96%E7%89%87.png","imgs":"","group":"礦砂小包裝"},{"on":true,"code":"A奶","name":"A級條型豆腐砂 奶香 20公斤","category":"豆腐砂","kg":20,"unit":"箱","price":760,"desc":"可沖馬桶｜免運","intro":"A級條型豆腐砂 奶香 20公斤\n・可沖馬桶\n・免運","img":"","imgs":"","group":"豆腐砂小包裝箱裝"},{"on":true,"code":"A綠","name":"A級條型豆腐砂 綠茶 20公斤","category":"豆腐砂","kg":20,"unit":"箱","price":760,"desc":"可沖馬桶｜免運","intro":"A級條型豆腐砂 綠茶 20公斤\n・可沖馬桶\n・免運","img":"","imgs":"","group":"豆腐砂小包裝箱裝"},{"on":true,"code":"B奶量","name":"B級奶香豆腐砂 量販 10公斤","category":"豆腐砂","kg":10,"unit":"包","price":450,"desc":"量販包｜免運","intro":"B級奶香豆腐砂 量販 10公斤\n・量販包\n・免運","img":"","imgs":"","group":"豆腐砂量販包"}];
 var DEMO_COUPONS = [{"code": "CAT50", "type": "折抵金額", "value": 50, "min": 500, "expire": "", "limit": "", "used": 0, "on": true, "note": "範例：滿 500 折 50"}];
 function demoGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } }
 function demoSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -266,7 +269,7 @@ var DEMO = {
   getStoreData: function (q) {
     var st = demoGet('f943', []).filter(function (x) { return x.on !== false && x.code === String(q && q.staff || '').toUpperCase(); })[0];
     var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
-      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, pick: Number(p.pick) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '',
+      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, pick: Number(p.pick) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '', group: p.group || '',
         img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
     });
     if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) { p.price = Number(st.prices[p.code]); p.price2 = 0; p.price5 = 0; } });
@@ -326,6 +329,14 @@ function applyTexts(t) {
   });
   [].forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.placeholder = S.texts[el.dataset.tp] || el.placeholder; });
   var logo = document.querySelector('.logo'); logo.style.fontSize = S.texts.logo.length > 3 ? '11px' : '15px';
+  if (/^(data:image\/|https:\/\/)/.test(S.texts.logoImg || '')) {
+    logo.textContent = ''; var li = document.createElement('img'); li.alt = S.texts.logo || '';
+    li.onload = function () { // 橫的長條 logo：整條顯示，店名字不重複
+      var wide = li.naturalWidth / li.naturalHeight > 1.3, nm = document.querySelector('[data-t=shopName]');
+      logo.classList.toggle('wide', wide); if (nm) nm.style.display = wide ? 'none' : '';
+    };
+    li.src = S.texts.logoImg; logo.appendChild(li);
+  }
   document.title = S.texts.shopName + '｜線上訂購';
 }
 function imgFail(el) { el.replaceWith(document.createTextNode(el.dataset.f || '')); } // 圖片載不到就退回圖示
@@ -378,12 +389,23 @@ function init() {
 
 function render() {
   [].forEach.call($('tabs').children, function (t) { t.classList.toggle('on', t.dataset.c === S.cat); });
-  $('grid').innerHTML = S.products.filter(function (p) { return p.category === S.cat; }).map(function (p) {
-    var q = S.cart[p.code] || 0, ic = ICON[p.category] || ['🐱', '#fff4f1'], c = esc(p.code);
-    return '<div class="p' + (q ? ' sel' : '') + '"><div class="pic" onclick="openPP(\'' + c + '\')" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
+  S.gsel = S.gsel || {};
+  var seen = {}, cards = [];
+  S.products.filter(function (p) { return p.category === S.cat; }).forEach(function (p) {
+    if (!p.group) { cards.push([p]); return; }
+    if (seen[p.group]) return;
+    seen[p.group] = 1; cards.push(S.products.filter(function (x) { return x.group === p.group; }));
+  });
+  $('grid').innerHTML = cards.map(function (vs) {
+    var g = vs.length > 1 ? vs[0].group : '';
+    var p = g ? (prod(S.gsel[g]) && vs.indexOf(prod(S.gsel[g])) >= 0 ? prod(S.gsel[g]) : vs.filter(function (x) { return S.cart[x.code]; })[0] || vs[0]) : vs[0];
+    var q = S.cart[p.code] || 0, ic = ICON[p.category] || ['🐱', '#fff4f1'], c = esc(p.code), any = vs.some(function (x) { return S.cart[x.code]; });
+    var lab = varLabels(vs);
+    return '<div class="p' + (any ? ' sel' : '') + '"><div class="pic" onclick="openPP(\'' + c + '\')" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
       '<span class="kg">' + p.kg + '公斤/' + esc(p.unit) + '</span><span class="free">免運</span></div>' +
-      '<div class="pi"><div class="pn" onclick="openPP(\'' + c + '\')">' + esc(p.name) + '</div><div class="pd">' + esc(p.desc) + '</div>' +
-      '<div class="pr"><small>$</small>' + unitPrice(p, q || 1) + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' + tierHint(p) +
+      '<div class="pi"><div class="pn" onclick="openPP(\'' + c + '\')">' + esc(g || p.name) + '</div>' +
+      (g ? '<div class="vchips">' + vs.map(function (x, i) { return '<button class="vchip' + (x === p ? ' on' : '') + '" onclick="pickVar(\'' + esc(g) + '\',\'' + esc(x.code) + '\')">' + esc(lab[i]) + (S.cart[x.code] ? ' ×' + S.cart[x.code] : '') + '</button>'; }).join('') + '</div>' : '<div class="pd">' + esc(p.desc) + '</div>') +
+      '<div class="pr"><small>$</small>' + unitPrice(p, Math.max(1, gq(p))) + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' + tierHint(p, g) +
       '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q +
       '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div></div></div>';
   }).join('');
@@ -391,15 +413,26 @@ function render() {
   $('cnt').textContent = n; $('total').textContent = money(cartTotal());
   oldBox();
 }
+function pickVar(g, code) { S.gsel = S.gsel || {}; S.gsel[g] = code; render(); }
+/** 規格按鈕的字：把同一頁商品名稱共同的開頭、結尾拿掉（例「B級奶香豆腐砂 量販 20公斤」→「B級奶香」） */
+function varLabels(vs) {
+  var ns = vs.map(function (x) { return String(x.name).replace(/\s*\d+\s*(公斤|kg|KG)\s*$/, ''); });
+  if (vs.length < 2) return ns;
+  var pre = ns[0], suf = ns[0];
+  ns.forEach(function (n) { while (pre && n.indexOf(pre) !== 0) pre = pre.slice(0, -1); while (suf && n.slice(-suf.length) !== suf) suf = suf.slice(1); });
+  return ns.map(function (n) { var t = n.slice(pre.length, n.length - suf.length).trim(); return t.length >= 1 ? t : n; });
+}
+/** 算多件價的數量：同一個商品頁的規格合起來算 */
+function gq(p) { var t = 0; Object.keys(S.cart).forEach(function (k) { var x = prod(k); if (x && (x === p || (p.group && x.group === p.group))) t += S.cart[k]; }); return t; }
 // 舊客卡片裡的購物清單：可以直接加減數量，加訂的商品也會一起出現
 function oldBox() {
   var el = $('oldItems'); if (!el) return;
   var ks = Object.keys(S.cart);
   el.innerHTML = ks.length ? ks.map(function (k) {
     var p = prod(k); if (!p) return ''; var c = esc(k), q = S.cart[k];
-    return '<div class="oi"><span class="onm">' + esc(p.name) + '<br><small>' + money(unitPrice(p, q)) + ' /' + esc(p.unit) + '</small></span>' +
+    return '<div class="oi"><span class="onm">' + esc(p.name) + '<br><small>' + money(unitPrice(p, gq(p))) + ' /' + esc(p.unit) + '</small></span>' +
       '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' +
-      '<b class="os">' + money(unitPrice(p, q) * q) + '</b></div>';
+      '<b class="os">' + money(unitPrice(p, gq(p)) * q) + '</b></div>';
   }).join('') + '<div class="oi" style="border:0"><span class="onm">合計（免運）</span><b class="os" style="font-size:16px">' + money(cartTotal()) + '</b></div>'
     : '<div class="row">購物車是空的，按「＋加訂其它商品」挑選</div>';
 }
@@ -412,13 +445,13 @@ function add(c, d) { setQ(c, (S.cart[c] || 0) + d); }
 function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); }
 function prod(c) { return S.products.filter(function (p) { return p.code === c; })[0]; }
 function unitPrice(p, n) { return n >= 5 && p.price5 > 0 ? p.price5 : n >= 2 && p.price2 > 0 ? p.price2 : p.price; }
-function tierHint(p) {
+function tierHint(p, g) {
   var a = [];
   if (p.price2 > 0 && p.price2 < p.price) a.push('2~4' + p.unit + ' $' + p.price2);
   if (p.price5 > 0 && p.price5 < (p.price2 || p.price)) a.push('5' + p.unit + '以上 $' + p.price5);
-  return a.length ? '<div class="tier">多買更便宜：' + esc(a.join('、')) + '</div>' : '';
+  return a.length ? '<div class="tier">多買更便宜：' + esc(a.join('、')) + (p.group ? '（同頁不同口味可合併算）' : '') + '</div>' : '';
 }
-function linePrice(p, n) { return S.pickup && p.pick > 0 ? p.pick : unitPrice(p, n); }
+function linePrice(p, n) { return S.pickup && p.pick > 0 ? p.pick : unitPrice(p, gq(p) || n); }
 function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += linePrice(p, S.cart[k]) * S.cart[k]; }); return t; }
 /** 取貨方式：地址符合自取點才出現；選自取 → 付款改成匯款／現場付款 */
 function wayUI() {
@@ -710,14 +743,16 @@ function openPP(code) {
   var p = prod(code); if (!p) return;
   S.pp = code; S.ppQty = S.ppQty && S.ppCat === p.category ? S.ppQty : 1; S.ppCat = p.category;
   var ic = ICON[p.category] || ['🐱', '#fff4f1'];
-  var sib = S.products.filter(function (x) { return x.category === p.category; });
+  var sib = S.products.filter(function (x) { return p.group ? x.group === p.group : x.category === p.category && !x.group; });
+  if (p.group) { S.gsel = S.gsel || {}; S.gsel[p.group] = p.code; }
+  var labs = varLabels(sib);
   var tags = String(p.desc || '').split('｜').filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
   $('ppBody').innerHTML =
     '<div class="hero" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) + '<span class="free">全台免運</span></div>' +
     '<div class="price"><b>' + money(p.price) + '</b><span>/ ' + esc(p.unit) + '（' + p.kg + '公斤）</span></div>' + tierHint(p).replace('class="tier"', 'class="tier big"') +
-    '<div class="card" style="border-radius:0"><h3>' + esc(p.name) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
-    '<div class="card"><div class="ttl">選擇規格</div><div class="chips">' + sib.map(function (x) {
-      return '<button class="chip' + (x.code === p.code ? ' on' : '') + '" onclick="openPP(\'' + esc(x.code) + '\')">' + esc(x.name.replace(/\s*\d+公斤$/, '')) + '<br><small style="color:#ee4d2d">' + money(x.price) + '</small></button>';
+    '<div class="card" style="border-radius:0"><h3>' + esc(p.group ? p.group + '｜' + p.name : p.name) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
+    '<div class="card"><div class="ttl">選擇規格</div><div class="chips">' + sib.map(function (x, i) {
+      return '<button class="chip' + (x.code === p.code ? ' on' : '') + '" onclick="openPP(\'' + esc(x.code) + '\')">' + esc(p.group ? labs[i] : x.name.replace(/\s*\d+公斤$/, '')) + '<br><small style="color:#ee4d2d">' + money(x.price) + '</small></button>';
     }).join('') + '</div>' +
     '<div class="lbl" style="margin-top:14px">數量（' + esc(p.unit) + '）</div><div class="qty"><button onclick="ppQ(-1)">−</button><input id="ppQty" inputmode="numeric" value="' + S.ppQty + '" onchange="ppQ(0,this.value)"><button onclick="ppQ(1)">＋</button></div>' +
     '<div class="hint" id="ppSum"></div></div>' +
@@ -729,7 +764,7 @@ function openPP(code) {
   $('pp').querySelector('.panel').scrollTop = 0;
 }
 function ppQ(d, v) { S.ppQty = Math.max(1, Math.min(999, v != null ? (parseInt(v, 10) || 1) : S.ppQty + d)); $('ppQty').value = S.ppQty; ppSum(); }
-function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(unitPrice(p, (S.cart[p.code] || 0) + S.ppQty) * S.ppQty) + (unitPrice(p, (S.cart[p.code] || 0) + S.ppQty) < p.price ? '（多件價 ' + money(unitPrice(p, (S.cart[p.code] || 0) + S.ppQty)) + '/' + p.unit + '）' : '') + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
+function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(unitPrice(p, gq(p) + S.ppQty) * S.ppQty) + (unitPrice(p, gq(p) + S.ppQty) < p.price ? '（多件價 ' + money(unitPrice(p, gq(p) + S.ppQty)) + '/' + p.unit + '）' : '') + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
 function closePP() { $('pp').classList.remove('on'); $('ppFoot').style.display = 'none'; }
 function ppAdd(buy) {
   var p = prod(S.pp); S.cart[p.code] = (S.cart[p.code] || 0) + S.ppQty; S.cat = p.category; S.ppQty = 1;
