@@ -427,7 +427,9 @@ function renderStaff() {
         (A.mine ? '' : '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (f.on === false ? '' : ' checked') + '>官網啟用</label>') + '</div>' +
         (f.notInTool ? '<div class="row" style="color:#ad2102">出貨工具沒有這個人員，連結已停用。要繼續用請先到出貨工具新增 ' + esc(f.code) + '。</div>' : f.toolOn === false ? '<div class="row" style="color:#999">出貨工具裡是「停用」，連結已停用。</div>' : '') +
         (A.mine ? '' : '<div class="g">' + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') +
-          '<div><label>&nbsp;</label><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label></div></div>') +
+          '<div><label>&nbsp;</label><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label></div>' +
+          fld('訂單副本試算表連結（可空白。填了以後，這位業務的官網訂單會抄一份到那份試算表的新分頁「官網訂單」）', 'mirror', f.mirror || '', '', 'wide') + '</div>' +
+          (f.mirror ? '<div class="hint" style="margin-top:4px">副本只是紀錄，出貨以官網後台為準；每次出貨、取消和每小時會整頁重抄一次，請不要在那個分頁改資料。' + (f.mirrorErr ? '<br><span style="color:#ad2102">上次抄寫失敗：' + esc(f.mirrorErr) + '</span>' : '') + '</div>' : '')) +
         (link && !f.notInTool ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '') +
         '<details' + (A.mine ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">售價（已設定 ' + np + ' 項）　工廠運費 1 件 ' + m(f.ship) + '（業務的成本，客人不用付）</summary>' +
         (canEdit ? '' : '<div class="hint">老闆還沒開放你自己改售價，要改請找老闆。</div>') +
@@ -451,7 +453,7 @@ function renderStaff() {
 }
 function readStaff() {
   return [].map.call(document.querySelectorAll('.sf'), function (card, i) {
-    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, prices: {}, pick: {} };
+    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, mirror: old.mirror || '', prices: {}, pick: {} };
     [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
     [].forEach.call(card.querySelectorAll('[data-p]'), function (el) { if (Number(el.value) > 0) o.prices[el.dataset.p] = Number(el.value); });
     [].forEach.call(card.querySelectorAll('[data-q]'), function (el) { if (Number(el.value) > 0) o.pick[el.dataset.q] = Number(el.value); });
