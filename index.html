@@ -185,11 +185,18 @@
       </div>
     </div>
 
+    <div class="card" id="wayBox" style="display:none">
+      <div class="ttl">取貨方式</div>
+      <div class="pay" id="way"></div>
+      <div class="hint" id="wayHint"></div>
+    </div>
+
     <div class="card">
       <div class="ttl">付款方式</div>
       <div class="pay" id="pay">
         <label data-v="匯款"><input type="radio" name="pay" value="匯款">🏦 銀行匯款</label>
         <label data-v="貨到付款"><input type="radio" name="pay" value="貨到付款">🚚 貨到付款<br><small style="color:#999">+$30</small></label>
+        <label data-v="現場付款" style="display:none"><input type="radio" name="pay" value="現場付款">💵 自取時現場付款</label>
       </div>
       <div id="bankBox" style="display:none">
         <div class="bank" id="bankInfo"></div>
@@ -259,7 +266,7 @@ var DEMO = {
   getStoreData: function (q) {
     var st = demoGet('f943', []).filter(function (x) { return x.on !== false && x.code === String(q && q.staff || '').toUpperCase(); })[0];
     var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
-      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '',
+      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, pick: Number(p.pick) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '',
         img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
     });
     if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) { p.price = Number(st.prices[p.code]); p.price2 = 0; p.price5 = 0; } });
@@ -275,6 +282,8 @@ var DEMO = {
   quoteFees: function (q) {
     var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || '');
     var f = { cod: q.payment === '貨到付款' ? 30 : 0, remote: 0, isRemote: remote, remoteNote: remote ? '偏遠地區需另補運費，客服會跟你聯絡' : '' };
+    f.pickups = /彰化/.test(q.address || '') ? [{ code: 'K1', name: '彰化工廠（範例）', address: '彰化縣溪湖鎮範例路1號', time: '週一到週六 9:00-17:00', note: '' }] : [];
+    if (q.pickup === 'K1' && f.pickups.length) { f.cod = 0; f.isRemote = false; }
     var g0 = cartTotal(), pm = S.staff ? null : demoGet('m943', null), left = g0;
     f.promos = [];
     if (pm && pm.fullOff > 0 && g0 >= pm.fullMin) { f.promos.push({ label: '滿 ' + pm.fullMin + ' 折 ' + pm.fullOff, amount: Math.min(pm.fullOff, left) }); left -= Math.min(pm.fullOff, left); }
@@ -357,6 +366,10 @@ function init() {
     quote();
   };
   $('address').addEventListener('change', quote);
+  $('way').onclick = function (e) {
+    var l = e.target.closest('label'); if (!l) return;
+    S.pickup = l.dataset.v || ''; wayUI(); renderLines();
+  };
   ['account', 'phone'].forEach(function (id) { $(id).addEventListener('change', function () { if ((S.promo || {}).firstOff > 0) quote(); }); });
   $('cpToggle').onclick = function () { $('cpBox').style.display = 'block'; $('cpToggle').style.display = 'none'; $('coupon').focus(); };
   $('cpBtn').onclick = applyCoupon;
@@ -405,7 +418,22 @@ function tierHint(p) {
   if (p.price5 > 0 && p.price5 < (p.price2 || p.price)) a.push('5' + p.unit + '以上 $' + p.price5);
   return a.length ? '<div class="tier">多買更便宜：' + esc(a.join('、')) + '</div>' : '';
 }
-function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += unitPrice(p, S.cart[k]) * S.cart[k]; }); return t; }
+function linePrice(p, n) { return S.pickup && p.pick > 0 ? p.pick : unitPrice(p, n); }
+function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += linePrice(p, S.cart[k]) * S.cart[k]; }); return t; }
+/** 取貨方式：地址符合自取點才出現；選自取 → 付款改成匯款／現場付款 */
+function wayUI() {
+  var list = (S.fees && S.fees.pickups) || [];
+  if (S.pickup && !list.some(function (x) { return x.code === S.pickup; })) S.pickup = '';
+  $('wayBox').style.display = list.length ? '' : 'none';
+  $('way').innerHTML = '<label data-v=""' + (S.pickup ? '' : ' class="on"') + '>🚚 宅配到府</label>' + list.map(function (x) {
+    return '<label data-v="' + esc(x.code) + '"' + (S.pickup === x.code ? ' class="on"' : '') + '>🏠 到「' + esc(x.name) + '」自取</label>';
+  }).join('');
+  var pk = list.filter(function (x) { return x.code === S.pickup; })[0];
+  $('wayHint').innerHTML = pk ? '📍 ' + esc(pk.address) + (pk.time ? '<br>🕘 ' + esc(pk.time) : '') + (pk.note ? '<br>' + esc(pk.note) : '') + '<br>自取不收運費，部分商品有自取價。' : list.length ? '你的地址可以選擇自取，自取有自取價。' : '';
+  var pays = $('pay').children;
+  [].forEach.call(pays, function (l) { var v = l.dataset.v; l.style.display = (v === '貨到付款' && S.pickup) || (v === '現場付款' && !S.pickup) ? 'none' : ''; });
+  if ((S.payment === '貨到付款' && S.pickup) || (S.payment === '現場付款' && !S.pickup)) { S.payment = ''; [].forEach.call(pays, function (x) { x.classList.remove('on'); }); $('codHint').style.display = 'none'; }
+}
 
 // ---- 舊客：用蝦皮帳號帶入完整資料 ----
 // 讀商品（帶員工代碼 → 拿到該員工的專屬價格）；員工連結失效就回到官網價
@@ -514,10 +542,10 @@ function closeSheet() { $('checkout').classList.remove('on'); $('foot').style.di
 function renderLines() {
   $('lines').innerHTML = Object.keys(S.cart).map(function (k) {
     var p = prod(k); if (!p) return ''; var c = esc(k);
-    return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(unitPrice(p, S.cart[k])) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + '</small></span>' +
-      '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(unitPrice(p, S.cart[k]) * S.cart[k]) + '</span></div>';
+    return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(linePrice(p, S.cart[k])) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + (S.pickup && p.pick > 0 ? '（自取價）' : '') + '</small></span>' +
+      '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(linePrice(p, S.cart[k]) * S.cart[k]) + '</span></div>';
   }).join('') + '<div class="line"><span><a href="javascript:void 0" onclick="shopMore()" style="color:var(--o)">＋加訂其它商品</a></span><span></span></div>' +
-    '<div class="line"><span>運費</span><span style="color:#26aa99">免運</span></div><div id="feeLines"></div>';
+    '<div class="line"><span>運費</span><span style="color:#26aa99">' + (S.pickup ? '自取，不收運費' : '免運') + '</span></div><div id="feeLines"></div>';
   showFees(); quote();
   if (!Object.keys(S.cart).length) closeSheet();
 }
@@ -525,13 +553,15 @@ function cartItems() { return Object.keys(S.cart).map(function (k) { return { co
 function quote() {
   if (!$('checkout').classList.contains('on')) return;
   var addr = $('address').value.trim();
-  S.fees = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 }; showFees();
+  S.fees = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0, pickups: (S.fees || {}).pickups || [] }; showFees();
   var pm = S.promo || {};
   if (!addr && !S.coupon && !(pm.fullOff > 0 || pm.firstOff > 0)) return;
   var id = (S.qid = (S.qid || 0) + 1);
-  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', account: $('account').value.trim(), phone: $('phone').value.trim() }).then(function (f) {
+  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', account: $('account').value.trim(), phone: $('phone').value.trim(), pickup: S.pickup || '' }).then(function (f) {
     if (id !== S.qid) return;
-    S.fees = f; showFees();
+    var was = S.pickup; S.fees = f; wayUI();
+    if (was && !S.pickup) return renderLines();
+    showFees();
     if (S.coupon) {
       $('cpMsg').textContent = f.couponMsg || ''; $('cpMsg').style.color = f.couponOk ? '#26aa99' : '#ee4d2d';
       if (!f.couponOk) S.coupon = '';
@@ -555,13 +585,13 @@ function showFees() {
 
 function submit() {
   var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', lu: S.lu || '' };
+    remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', lu: S.lu || '', pickup: S.pickup || '' };
   if (/\*/.test(o.account) && S.realAcc) o.account = S.realAcc;
   if (!o.account && S.lu) { o.account = 'line' + S.lu.slice(1, 11); $('account').value = o.account; } // 用 LINE 登入的新客人沒有蝦皮帳號，自動給一個
   if (!o.account) return toast('請填寫蝦皮帳號');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
-  if (o.address.length < 8) return toast('請填寫完整地址');
+  if (o.address.length < 8 && !o.pickup) return toast('請填寫完整地址');
   if (!o.payment) return toast('請選擇付款方式');
   var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中，約 5 秒';
   api('submitOrder', o).then(function (r) {
@@ -569,7 +599,8 @@ function submit() {
     if (r.repriced) { switchStaff(r.staff).then(function () { toast('已換成這個帳號的專屬價格，請確認金額後再送出一次'); }); return; }
     closeSheet(); S.cart = {}; S.coupon = ''; $('coupon').value = ''; $('cpMsg').textContent = ''; render();
     var rec = { orderId: r.orderId, token: r.token, total: r.total, payment: r.payment, bank: r.bank, shipDate: r.shipDate, last5: '', lineBind: r.lineBind || '',
-      remoteNote: r.fees && r.fees.isRemote ? r.fees.remoteNote : '' };
+      remoteNote: r.fees && r.fees.isRemote ? r.fees.remoteNote : '', pickup: r.pickup || null };
+    S.pickup = '';
     store(rec); showDone(rec);
     if (rec.lineBind) { toast('訂單已送出，正在打開 LINE，請按「傳送」把訂單傳給我們'); setTimeout(function () { location.href = rec.lineBind; }, 1200); }
   }).catch(function (e) { b.disabled = false; b.textContent = '送出訂單'; toast(String(e)); });
@@ -582,13 +613,16 @@ function showDone(o) {
   var h = '<div class="ok"' + (ready ? '' : ' style="background:#faad14"') + '>' + (ready ? '✓' : '!') + '</div>' +
     '<h2 style="margin:0 0 6px">' + (ready ? '訂單完成' : '還差一步：匯款後填末5碼') + '</h2><div style="color:#555">訂單編號 <b>' + esc(o.orderId) + '</b></div>' +
     '<div style="color:#555;margin-top:4px">' + (ready ? '預計出貨日 ' + esc(o.shipDate) + (transfer ? '（對帳後出貨）' : '') : '填完末5碼才算完成訂單，我們才會安排出貨') + '</div>' +
-    (o.remoteNote ? '<div class="hint" style="color:#ee4d2d">' + esc(o.remoteNote) + '</div>' : '') + '<div class="steps">';
+    (o.remoteNote ? '<div class="hint" style="color:#ee4d2d">' + esc(o.remoteNote) + '</div>' : '') +
+    (o.pickup ? '<div class="bank" style="margin:10px 0 0;text-align:left">🏠 自取：<b>' + esc(o.pickup.name) + '</b><br>📍 ' + esc(o.pickup.address) + (o.pickup.time ? '<br>🕘 ' + esc(o.pickup.time) : '') + '</div>' : '') + '<div class="steps">';
   if (transfer) {
     var b = o.bank || {};
     h += '<div class="step"><h4><i>' + (++n) + '</i>請匯款 <span style="color:#ee4d2d">' + money(o.total) + '</span></h4><div class="bank" style="margin:0">銀行：' + esc(b.bankName) + '<br>帳號：' + esc(b.account) + '<br>戶名：' + esc(b.holder) + '</div></div>' +
       '<div class="step"><h4><i>' + (++n) + '</i>匯款後，填你的帳號末5碼</h4>' +
       (o.last5 ? '<div style="color:#26aa99">✓ 已收到末5碼 ' + esc(o.last5) + '，對帳後就會出貨</div>' :
         '<div class="search"><input id="d5" inputmode="numeric" maxlength="5" placeholder="末5碼"><button class="btn" id="d5Btn" onclick="send5()">送出</button></div><div class="hint">還沒匯款沒關係，這一頁會保留，匯完再回來填。</div>') + '</div>';
+  } else if (o.payment === '現場付款') {
+    h += '<div class="step"><h4><i>' + (++n) + '</i>到自取點取貨、現場付款</h4>取貨時請準備 <b style="color:#ee4d2d">' + money(o.total) + '</b></div>';
   } else {
     h += '<div class="step"><h4><i>' + (++n) + '</i>貨到付款</h4>收貨時請準備 <b style="color:#ee4d2d">' + money(o.total) + '</b>（含貨到付款手續費 ' + money(S.codFee) + '）</div>';
   }
@@ -639,8 +673,24 @@ function queryOrders() {
         '<div>' + o.items.map(esc).join('<br>') + '</div>' +
         '<div style="margin-top:4px">' + esc(o.pay) + '　<b style="color:#ee4d2d">' + money(o.amount) + '</b>' + (o.fee ? '<span class="hint">（' + esc(o.fee) + '）</span>' : '') + '</div>' +
         (o.needLast5 ? '<div class="bank" style="margin:8px 0 0">銀行：' + esc(bk.bankName) + '<br>帳號：' + esc(bk.account) + '<br>戶名：' + esc(bk.holder) + '</div>' +
-          '<div class="search" style="margin-top:8px"><input id="q5_' + i + '" inputmode="numeric" maxlength="5" placeholder="匯款帳號末5碼"><button class="btn" data-q5="' + i + '">送出</button></div>' : '') + '</div>';
+          '<div class="search" style="margin-top:8px"><input id="q5_' + i + '" inputmode="numeric" maxlength="5" placeholder="匯款帳號末5碼"><button class="btn" data-q5="' + i + '">送出</button></div>' : '') +
+        (o.way === '自取' ? '<div class="hint">🏠 自取：' + esc(o.pickup) + '</div>' : '') +
+        (o.req ? '<div class="hint" style="color:#ee4d2d;margin-top:6px">已送出：' + esc(o.req.replace(/｜.*$/, '')) + '，客服處理中</div>' :
+          o.rqToken ? '<div style="margin-top:8px"><a href="javascript:void 0" data-rq="' + i + '" style="color:#757575;font-size:13px">申請取消／改單 ›</a><div id="rq_' + i + '" style="display:none;margin-top:6px">' +
+          '<textarea id="rqt_' + i + '" rows="2" style="width:100%" placeholder="改單請寫要怎麼改（例：松木砂改成 3 包）；取消可以寫原因"></textarea>' +
+          '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" data-rqgo="' + i + '" data-type="取消">申請取消</button><button class="btn" data-rqgo="' + i + '" data-type="改單">申請改單</button></div></div></div>' : '') + '</div>';
     }).join('');
+    [].forEach.call(document.querySelectorAll('[data-rq]'), function (a) { a.onclick = function () { $('rq_' + a.dataset.rq).style.display = 'block'; a.style.display = 'none'; }; });
+    [].forEach.call(document.querySelectorAll('[data-rqgo]'), function (btn) {
+      btn.onclick = function () {
+        var i = btn.dataset.rqgo, o = r.orders[Number(i)], text = $('rqt_' + i).value.trim();
+        if (btn.dataset.type === '改單' && !text) return toast('請寫要怎麼改');
+        btn.disabled = true;
+        api('requestChange', { orderId: o.id, token: o.rqToken, type: btn.dataset.type, text: text }).then(function () {
+          toast('已送出，客服確認後會跟你聯絡'); queryOrders();
+        }).catch(function (e) { btn.disabled = false; toast(String(e)); });
+      };
+    });
     [].forEach.call(document.querySelectorAll('[data-q5]'), function (btn) {
       btn.onclick = function () {
         var o = r.orders[Number(btn.dataset.q5)], v = $('q5_' + btn.dataset.q5).value.trim();
