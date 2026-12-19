@@ -354,6 +354,7 @@ function store(v) { try { if (v === undefined) return JSON.parse(localStorage.ge
 function init() {
   if (!IS_GAS && !API_URL) { $('demo').innerHTML = '預覽模式：資料是假的，下單不會真的送出。<a href="admin.html">看後台預覽</a>'; $('demo').style.display = 'block'; }
   try { var qs = /[?&]s=([A-Za-z0-9_-]{1,20})/.exec(location.search); S.staff = (qs ? qs[1] : localStorage.getItem('s943') || '').toUpperCase(); } catch (e) { S.staff = ''; }
+  S.linkStaff = S.staff; // 客人進來時的連結（業務勾了「客人不綁定」時，用這個決定算誰的）
   var cached = null;
   if (IS_GAS || API_URL) try { cached = JSON.parse(localStorage.getItem('d943') || 'null'); } catch (e) { }
   if (cached && cached.staff === S.staff && cached.d && Date.now() - cached.t < 7 * 86400000) { setStore(cached.d); applyStore(cached.d); } // 先顯示上次的商品，背景再更新
@@ -511,7 +512,7 @@ function lookup() {
   if (!acc) return toast('請輸入蝦皮帳號');
   if (S.requireName && !nm) return toast('請輸入手機末 3 碼（蝦皮舊客填收件人姓名）');
   var b = $('qBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  api('lookupCustomer', { account: acc, key: nm, name: nm, lu: S.lu || '' }).then(function (r) {
+  api('lookupCustomer', { account: acc, key: nm, name: nm, lu: S.lu || '', staff: S.linkStaff || '' }).then(function (r) {
     b.disabled = false; b.textContent = '帶入';
     $('account').value = /\*/.test($('q').value) ? $('q').value : acc;
     if (!r.found) {
