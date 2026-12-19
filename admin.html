@@ -11,16 +11,31 @@
   body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f5f5f5;color:#222;font-size:15px}
   header{background:linear-gradient(-180deg,#f53d2d,#f63);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
   header h1{margin:0;font-size:18px;flex:1}
-  main{max-width:900px;margin:0 auto;padding:10px}
+  main{max-width:1200px;margin:0 auto;padding:10px}
   .card{background:#fff;border-radius:4px;padding:14px;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
   input{border:1px solid var(--bd);border-radius:2px;padding:10px 12px;font-size:16px;width:100%}
   button{font-family:inherit;cursor:pointer;border-radius:2px;font-size:14px;padding:9px 14px;border:1px solid var(--o);background:var(--o);color:#fff}
   button.ghost{background:#fff;color:var(--o)}
   button.ok{background:var(--ok);border-color:var(--ok)}
   button:disabled{opacity:.4;cursor:not-allowed}
-  .tabs{display:flex;background:#fff;margin-bottom:10px;border-bottom:1px solid var(--bd)}
-  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:#555;padding:12px;font-size:15px;border-radius:0}
-  .tabs button.on{color:var(--o);border-color:var(--o);font-weight:700}
+  /* 左側功能選單（仿蝦皮賣家中心） */
+  #app{display:flex;align-items:flex-start;gap:16px}
+  .tabs{width:200px;flex:none;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.06);padding:8px 0 12px;position:sticky;top:62px;max-height:calc(100vh - 74px);overflow-y:auto}
+  .tabs .grp{display:flex;align-items:center;gap:8px;font-size:15px;color:#333;font-weight:600;padding:14px 16px 6px}
+  .tabs .grp i{font-style:normal;width:18px;text-align:center;color:#999}
+  .tabs button{display:block;width:100%;text-align:left;background:none;border:0;color:#333;padding:7px 16px 7px 42px;font-size:14px;border-radius:0;white-space:nowrap}
+  .tabs button:hover{color:var(--o)}
+  .tabs button.on{color:var(--o);font-weight:700;background:var(--ol)}
+  #list{flex:1;min-width:0}
+  #menuBtn{display:none}
+  .tabs .close{display:none;text-align:right;color:#999;padding:4px 16px;font-size:14px;cursor:pointer}
+  @media (max-width:760px){
+    #app{display:block}
+    #menuBtn{display:inline-block}
+    .tabs{display:none;position:fixed;top:0;left:0;bottom:0;z-index:10;max-height:none;width:220px;border-radius:0;box-shadow:2px 0 8px rgba(0,0,0,.2)}
+    body.menu .tabs{display:block}
+    .tabs .close{display:block}
+  }
   .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
   .id{font-weight:700}
   .st{font-size:12px;padding:2px 8px;border-radius:10px;background:#eee;color:#555}
@@ -40,14 +55,13 @@
   details summary{cursor:pointer;color:var(--o);font-size:13px;margin-top:10px}
   .savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:10px;display:flex;gap:8px;margin:0 -10px;z-index:4}
   .tx{margin-bottom:14px}.tx label{display:block;font-size:13px;color:#555;margin-bottom:4px}.tx textarea{width:100%;border:1px solid var(--bd);border-radius:2px;padding:9px 12px;font-size:15px;font-family:inherit;resize:vertical}
-  .tabs{overflow-x:auto}.tabs button{white-space:nowrap}
   .demo{background:#fffbe6;border-bottom:1px solid #ffe58f;color:#8a6d00;font-size:12px;padding:6px 10px;text-align:center}
   .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 18px;border-radius:4px;display:none;z-index:9}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" style="display:none">預覽模式：資料是假的。<a href="index.html">回前台</a></div>
-<header><h1>943官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
+<header><button class="ghost" id="menuBtn" style="background:transparent;color:#fff;border-color:#fff;padding:6px 10px">☰ 功能</button><h1>943官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
 <main>
   <div class="card" id="login">
     <div style="margin-bottom:8px">後台登入</div>
@@ -56,7 +70,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="pickups" id="tabZ">自取點</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
+    <nav class="tabs"><div class="close" id="menuClose">✕ 關閉</div><div class="grp"><i>📦</i>訂單管理</div><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><div class="grp"><i>🛍️</i>商品管理</div><button data-t="goods" id="tabG">商品</button><button data-t="pickups" id="tabZ">自取點</button><div class="grp"><i>📣</i>行銷活動</div><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><div class="grp"><i>👥</i>人員與業績</div><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><div class="grp"><i>⚙️</i>設定</div><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></nav>
     <div id="list"></div>
   </div>
 </main>
@@ -136,6 +150,7 @@ function render() {
   $('tabF').style.display = owner || sales ? '' : 'none'; $('tabF').textContent = sales ? '我的售價' : '員工'; $('tabE').style.display = sales ? 'none' : '';
   $('tabP').style.display = owner || sales ? '' : 'none'; $('tabP').textContent = sales ? '我的業績' : '業績';
   ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs .grp'), function (g) { var n = g.nextElementSibling, any = false; while (n && n.tagName === 'BUTTON') { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } g.style.display = any ? '' : 'none'; });
   if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
   if (A.tab === 'promo') return renderPromo();
@@ -632,12 +647,14 @@ function saveTexts(reset) {
     .catch(function (e) { b.disabled = false; toast(String(e)); });
 }
 function load() {
-  return call('adminList', [A.pw]).then(function (d) { A.data = d; $('login').style.display = 'none'; $('app').style.display = 'block'; $('reload').style.display = ''; render(); });
+  return call('adminList', [A.pw]).then(function (d) { A.data = d; $('login').style.display = 'none'; $('app').style.display = ''; $('reload').style.display = ''; render(); });
 }
 $('go').onclick = function () { var u = $('user').value.trim(); A.pw = u ? u + '\u0001' + $('pw').value : $('pw').value; load().catch(function (e) { toast(String(e)); }); };
 $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
 $('reload').onclick = function () { load().then(function () { toast('已更新'); }).catch(function (e) { toast(String(e)); }); };
-document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; if (A.tab === 'report') A.report = null; render(); } };
+document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; if (A.tab === 'report') A.report = null; document.body.classList.remove('menu'); render(); window.scrollTo(0, 0); } };
+$('menuBtn').onclick = function () { document.body.classList.toggle('menu'); };
+$('menuClose').onclick = function () { document.body.classList.remove('menu'); };
 $('list').onclick = function (e) {
   var b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.a) return;
   var id = b.dataset.id, a = b.dataset.a;
