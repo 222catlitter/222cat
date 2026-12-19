@@ -56,7 +56,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -97,6 +97,9 @@ function call(fn, args) {
       }
       if (fn === 'adminGetSettings' || fn === 'adminSaveSettings') { if (fn === 'adminSaveSettings') demoSet('b943', args[1]); return ok(demoGet('b943', { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂', notifyEmail: '' })); }
       if (fn === 'adminGetAccounts' || fn === 'adminSaveAccounts') { if (fn === 'adminSaveAccounts') demoSet('a943', args[1].map(function (a) { return { user: a.user.toLowerCase(), name: a.name, role: a.role, on: a.on, hasPw: true }; })); return ok(demoGet('a943', [])); }
+      if (fn === 'adminStaffReport') return ok({ code: args[1] || '', names: { P001: '小陳' }, toolOk: true, shipPer: 70, rows: [
+        { id: '261219WDEMO789', staff: 'P001', time: '2026/12/19 11:50', month: '2026/12', shipped: '', status: '貨到付款', pay: '貨到付款', account: 'stf1', name: '周小姐', items: ['台灣松木砂 20公斤 x 2（批發 200）'], qty: 2, paid: 630, extra: 30, goods: 600, cost: 400, ship: 140, profit: 60, missing: [] },
+        { id: '261120WDEMO111', staff: 'P001', time: '2026/11/20 09:10', month: '2026/11', shipped: '2026/11/21 09:00', status: '已出貨', pay: '匯款', account: 'stf2', name: '吳先生', items: ['5號無塵砂 20公斤 x 1（批發 650）'], qty: 1, paid: 760, extra: 0, goods: 760, cost: 650, ship: 70, profit: 40, missing: [] }] });
       if (fn === 'adminGetLog') return ok([{ time: '12/19 12:40', who: '老闆', action: '收款完成', target: '261218WAB3K7Q2', detail: '' }, { time: '12/19 12:31', who: '老闆', action: '儲存商品', target: '', detail: '改價：20松 269→279' }]);
       if (fn === 'adminGetCoupons') return ok(demoGet('c943', DEMO_COUPONS));
       if (fn === 'adminSaveCoupons') { args[1].forEach(function (c) { c.code = String(c.code).toUpperCase(); c.used = c.used || 0; }); demoSet('c943', args[1]); return ok(args[1]); }
@@ -116,9 +119,11 @@ function render() {
   var d = A.data;
   var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), check: d.pending.filter(function (o) { return !o.canShip && o.check; }), wait: d.pending.filter(function (o) { return !o.canShip && !o.check; }), shipped: d.shipped };
   $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabK').textContent = '待對帳（' + groups.check.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
-  var owner = !d.me || d.me.owner;
+  var owner = !d.me || d.me.owner, sales = !!d.me && d.me.role === '業務';
   OWNER_TABS.forEach(function (k) { $('tab' + k).style.display = owner ? '' : 'none'; });
-  ['R', 'K', 'W', 'S', 'G', 'F', 'C', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  $('tabP').style.display = owner || sales ? '' : 'none'; $('tabP').textContent = sales ? '我的業績' : '業績';
+  ['R', 'K', 'W', 'S', 'P', 'G', 'F', 'C', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
   if (A.tab === 'accounts') return renderAccounts();
   if (A.tab === 'log') return renderLog();
@@ -127,8 +132,8 @@ function render() {
   if (A.tab === 'coupons') return renderCoupons();
   if (A.tab === 'staff') return renderStaff();
   var sn = d.staffNames || {}, codes = Object.keys(sn);
-  var rows = groups[A.tab].filter(function (o) { return !A.sf || (A.sf === '-' ? !o.staff : o.staff === A.sf); }), live = A.tab !== 'shipped';
-  var pick = codes.length ? '<div class="card" style="padding:8px 12px"><label style="display:inline">只看這位員工的訂單：</label> <select id="sfPick" style="width:auto"><option value="">全部</option>' +
+  var rows = groups[A.tab].filter(function (o) { return !A.sf || (A.sf === '-' ? !o.staff : o.staff === A.sf); }), live = A.tab !== 'shipped' && !sales;
+  var pick = codes.length && !sales ? '<div class="card" style="padding:8px 12px"><label style="display:inline">只看這位員工的訂單：</label> <select id="sfPick" style="width:auto"><option value="">全部</option>' +
     codes.map(function (c) { return '<option value="' + esc(c) + '"' + (A.sf === c ? ' selected' : '') + '>' + esc(c + ' ' + sn[c]) + '</option>'; }).join('') +
     '<option value="-"' + (A.sf === '-' ? ' selected' : '') + '>官網直接下單</option></select></div>' : '';
   var empty = { ready: '目前沒有可出貨的訂單。', check: '沒有等對帳的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
@@ -150,6 +155,35 @@ function render() {
         '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
   if ($('sfPick')) $('sfPick').onchange = function () { A.sf = this.value; render(); };
+}
+// ---- 業績：官網售價 − 批發價 − 運費 ＝ 員工賺 ----
+function renderReport() {
+  var sales = A.data.me && A.data.me.role === '業務';
+  if (!A.report) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminStaffReport', [A.pw, sales ? '' : (A.rcode || '')]).then(function (t) { A.report = t; if (A.tab === 'report') renderReport(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  var R = A.report, months = [], codes = Object.keys(R.names);
+  R.rows.forEach(function (o) { if (o.month && months.indexOf(o.month) < 0) months.push(o.month); });
+  if (A.rmonth === undefined) A.rmonth = months[0] || '';
+  var rows = R.rows.filter(function (o) { return !A.rmonth || o.month === A.rmonth; });
+  var sum = {}; rows.forEach(function (o) { var s = sum[o.staff] = sum[o.staff] || { n: 0, goods: 0, cost: 0, ship: 0, profit: 0, bad: 0 }; s.n++; s.goods += o.goods; s.cost += o.cost; s.ship += o.ship; if (o.profit == null) s.bad++; else s.profit += o.profit; });
+  var m = function (n) { return '$' + Number(n).toLocaleString(); };
+  $('list').innerHTML = '<div class="card hint">算法：客人付的商品金額（不含貨到手續費和偏遠運費）− 出貨工具的批發價 × 數量 − 運費每件 ' + m(R.shipPer) + ' ＝ 員工賺。批發價和運費在出貨工具的「下單工具」改，這裡約 10 分鐘後跟著變。客人的錢是公司收，「該給公司」是公司要留下的部分，「員工賺」是公司要結給員工的部分。' + (R.toolOk ? '' : '<br><b style="color:#ad2102;width:auto">讀不到出貨工具的批發價，請通知我檢查。</b>') + '</div>' +
+    '<div class="card" style="padding:8px 12px">' + (sales ? '' : '<label style="display:inline">員工：</label> <select id="rCode" style="width:auto"><option value="">全部</option>' + codes.map(function (c) { return '<option value="' + esc(c) + '"' + (R.code === c ? ' selected' : '') + '>' + esc(c + ' ' + R.names[c]) + '</option>'; }).join('') + '</select>　') +
+    '<label style="display:inline">月份：</label> <select id="rMonth" style="width:auto"><option value="">全部</option>' + months.map(function (x) { return '<option' + (A.rmonth === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+    (Object.keys(sum).length ? '<div class="card">' + Object.keys(sum).sort().map(function (c) { var s = sum[c];
+      return '<div class="row" style="border-bottom:1px solid #f0f0f0;padding:6px 0"><span class="id">' + esc(c + ' ' + (R.names[c] || '')) + '</span>　' + s.n + ' 張單<br>客人付商品 ' + m(s.goods) + '　該給公司 ' + m(s.cost + s.ship) + '（批發 ' + m(s.cost) + '＋運費 ' + m(s.ship) + '）　<span style="color:#237804;font-weight:700">員工賺 ' + m(s.profit) + '</span>' + (s.bad ? '<div style="color:#ad2102">有 ' + s.bad + ' 張單的品項沒設批發價，沒算進去</div>' : '') + '</div>'; }).join('') + '</div>' : '') +
+    (rows.length ? rows.map(function (o) {
+      return '<div class="card"><div class="top"><span class="id">' + esc(o.id) + '</span><span class="st ' + (o.status === '已出貨' ? 'paid' : 'wait') + '">' + esc(o.status) + '</span><span class="amt">' + (o.profit == null ? '未算' : '賺 ' + m(o.profit)) + '</span></div>' +
+        '<div class="row"><b>客人</b>' + esc(o.name) + '　' + esc(o.account) + (sales ? '' : '　<b style="margin-left:8px">業務</b>' + esc(o.staff + ' ' + (R.names[o.staff] || ''))) + '</div>' +
+        '<div class="row"><b>品項</b>' + o.items.map(esc).join('、') + '</div>' +
+        '<div class="row"><b>金額</b>客人付 ' + m(o.paid) + (o.extra ? '（含手續費／偏遠 ' + m(o.extra) + '）' : '') + '　商品 ' + m(o.goods) + '　批發 ' + m(o.cost) + '　運費 ' + m(o.ship) + '（' + o.qty + ' 件）</div>' +
+        '<div class="row hint">下單 ' + esc(o.time) + '　' + esc(o.pay) + (o.shipped ? '　已出貨 ' + esc(o.shipped) : '　還沒出貨') + '</div></div>';
+    }).join('') : '<div class="card hint">這個條件下沒有訂單。</div>');
+  if ($('rCode')) $('rCode').onchange = function () { A.rcode = this.value; A.report = null; renderReport(); };
+  $('rMonth').onchange = function () { A.rmonth = this.value; renderReport(); };
 }
 // ---- 匯款設定 ----
 function renderSettings() {
@@ -177,13 +211,14 @@ function renderAccounts() {
     call('adminGetAccounts', [A.pw]).then(function (t) { A.accounts = t; if (A.tab === 'accounts') renderAccounts(); }).catch(function (e) { toast(String(e)); });
     return;
   }
-  $('list').innerHTML = '<div class="card hint">每人一組帳號，誰按了收款、出貨、改價都會記在「紀錄」。<br>權限「員工」只能看訂單、按收款完成和出貨；「老闆」可以改商品、價格、員工、優惠券、匯款資料和帳號。<br>你原本的主密碼（帳號留空白）仍然可以登入，算老闆。</div>' +
+  $('list').innerHTML = '<div class="card hint">每人一組帳號，誰按了收款、出貨、改價都會記在「紀錄」。<br>權限「員工」只能看訂單、按收款完成和出貨；「業務」只能看自己名下的訂單和業績，不能按任何按鈕；「老闆」可以改商品、價格、員工、優惠券、匯款資料和帳號。<br>你原本的主密碼（帳號留空白）仍然可以登入，算老闆。</div>' +
     (A.accounts.length ? '' : '<div class="card hint">還沒有個人帳號，按下面的「＋ 新增帳號」。</div>') +
     A.accounts.map(function (a, i) {
       return '<div class="card ac' + (a.on === false ? ' off' : '') + '"><div class="top"><span class="id">' + esc(a.user || '新帳號') + '</span>' +
         '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (a.on === false ? '' : ' checked') + '>啟用</label></div>' +
         '<div class="g">' + fld('帳號（英文數字）', 'user', a.user) + fld('姓名', 'name', a.name) +
-        '<div><label>權限</label><select data-k="role"><option' + (a.role === '老闆' ? '' : ' selected') + '>員工</option><option' + (a.role === '老闆' ? ' selected' : '') + '>老闆</option></select></div>' +
+        '<div><label>權限</label><select data-k="role"><option' + (a.role === '員工' || !a.role ? ' selected' : '') + '>員工</option><option' + (a.role === '業務' ? ' selected' : '') + '>業務</option><option' + (a.role === '老闆' ? ' selected' : '') + '>老闆</option></select></div>' +
+        fld('業務代碼（權限選業務才要填，例 P001）', 'staff', a.staff || '') +
         '<div><label>' + (a.hasPw ? '新密碼（不改就留空白）' : '密碼（至少 6 個字）') + '</label><input data-k="newPw" type="password" autocomplete="new-password"></div></div>' +
         '<div class="act"><button class="ghost" data-adel="' + i + '">刪除</button></div></div>';
     }).join('') + '<div class="savebar"><button id="aSave">儲存帳號</button><button class="ghost" id="aAdd">＋ 新增帳號</button></div>';
@@ -213,7 +248,7 @@ function staffLink(code) { return SITE_URL + '?s=' + encodeURIComponent(code); }
 function renderStaff() {
   if (!A.staff) {
     $('list').innerHTML = '<div class="card hint">讀取中…</div>';
-    call('adminGetStaff', [A.pw]).then(function (t) { A.staff = t.staff; A.sprods = t.products; if (A.tab === 'staff') renderStaff(); }).catch(function (e) { toast(String(e)); });
+    call('adminGetStaff', [A.pw]).then(function (t) { A.staff = t.staff; A.sprods = t.products; A.toolStaff = t.toolStaff || []; if (A.tab === 'staff') renderStaff(); }).catch(function (e) { toast(String(e)); });
     return;
   }
   $('list').innerHTML = '<div class="card hint">每位員工一個專屬連結。客人從連結進來下單，訂單會記在這位員工名下，並看到這位員工的專屬價格。客人第一次跟誰買就綁定誰，之後直接開官網下單也算同一位。<br>專屬價格沒填的商品就用官網價。停用的員工連結會變回一般官網。</div>' +
@@ -222,7 +257,8 @@ function renderStaff() {
       var link = f.code ? staffLink(f.code) : '';
       return '<div class="card sf' + (f.on === false ? ' off' : '') + '"><div class="top"><span class="id">' + esc(f.code ? f.code + ' ' + (f.name || '') : '新員工') + '</span><span class="st">' + (f.orders || 0) + ' 張單　$' + (f.amount || 0) + '</span>' +
         '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (f.on === false ? '' : ' checked') + '>啟用</label></div>' +
-        '<div class="g">' + fld('代碼（英文數字，例 P001）', 'code', f.code) + fld('姓名（客人會看到）', 'name', f.name) + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') + '</div>' +
+        '<div class="g">' + fld('代碼（跟出貨工具的人員代碼一樣，例 P001）', 'code', f.code) + fld('姓名（客人會看到）', 'name', f.name) + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') + '</div>' +
+        (f.code && A.toolStaff && A.toolStaff.length ? (f.toolName ? (f.toolName !== f.name ? '<div class="row" style="color:#ad2102">注意：出貨工具的 ' + esc(f.code) + ' 是「' + esc(f.toolName) + '」，這裡是「' + esc(f.name) + '」。批發成本會用出貨工具 ' + esc(f.code) + ' 的價格計算，不是同一個人請改代碼。</div>' : '') : '<div class="row" style="color:#ad2102">出貨工具沒有 ' + esc(f.code) + ' 這個人員，批發成本會用預設批發價。</div>') : '') +
         (link ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '<div class="row hint">儲存後才會有專屬連結</div>') +
         '<details style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">專屬價格（已設定 ' + Object.keys(f.prices || {}).length + ' 項）</summary><div class="g" style="margin-top:8px">' +
         (A.sprods || []).map(function (p) {
@@ -230,8 +266,14 @@ function renderStaff() {
           return '<div><label>' + esc(p.name) + '（官網 $' + esc(p.price) + '）</label><input type="number" min="0" data-p="' + esc(p.code) + '" value="' + (v ? esc(v) : '') + '" placeholder="' + esc(p.price) + '"></div>';
         }).join('') + '</div></details>' +
         '<div class="act">' + (link ? '<button class="ghost" data-flink="' + esc(link) + '">複製連結</button><button class="ghost" data-fqr="' + esc(link) + '">QR code</button>' : '') +
-        '<button class="ghost" data-fdel="' + i + '">刪除</button></div></div>';
-    }).join('') + '<div class="savebar"><button id="fSave">儲存員工</button><button class="ghost" id="fAdd">＋ 新增員工</button></div>';
+        (f.code ? '<button class="ghost" data-frep="' + esc(f.code) + '">業績明細</button>' : '') + '<button class="ghost" data-fdel="' + i + '">刪除</button></div></div>';
+    }).join('') + '<div class="savebar"><button id="fSave">儲存員工</button><button class="ghost" id="fAdd">＋ 新增員工</button>' + (A.toolStaff && A.toolStaff.length ? '<button class="ghost" id="fImp">帶入出貨工具人員</button>' : '') + '</div>';
+  [].forEach.call(document.querySelectorAll('[data-frep]'), function (b) { b.onclick = function () { A.rcode = b.dataset.frep; A.report = null; A.tab = 'report'; render(); window.scrollTo(0, 0); }; });
+  if ($('fImp')) $('fImp').onclick = function () {
+    A.staff = readStaff(); var have = {}, n = 0; A.staff.forEach(function (f) { have[String(f.code).toUpperCase()] = 1; });
+    A.toolStaff.forEach(function (t) { if (t.on && !have[t.code]) { A.staff.push({ code: t.code, name: t.name, toolName: t.name, on: true, note: '', email: '', prices: {} }); n++; } });
+    renderStaff(); toast(n ? '已帶入 ' + n + ' 位，確認後按「儲存員工」' : '出貨工具啟用中的人員都已經在清單裡');
+  };
   $('fSave').onclick = saveStaff;
   $('fAdd').onclick = function () { A.staff = readStaff(); A.staff.push({ code: '', name: '', on: true, note: '', email: '', prices: {} }); renderStaff(); window.scrollTo(0, document.body.scrollHeight); };
   [].forEach.call(document.querySelectorAll('[data-fdel]'), function (b) { b.onclick = function () { A.staff = readStaff(); A.staff.splice(Number(b.dataset.fdel), 1); renderStaff(); toast('已從清單移除，按「儲存員工」才會生效'); }; });
@@ -240,7 +282,7 @@ function renderStaff() {
 }
 function readStaff() {
   return [].map.call(document.querySelectorAll('.sf'), function (card, i) {
-    var o = { prices: {} }, old = A.staff[i] || {};
+    var o = { toolName: (A.staff[i] || {}).toolName || '', prices: {} }, old = A.staff[i] || {};
     [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
     [].forEach.call(card.querySelectorAll('[data-p]'), function (el) { if (Number(el.value) > 0) o.prices[el.dataset.p] = Number(el.value); });
     o.code = String(o.code || '').toUpperCase(); o.orders = old.orders || 0; o.amount = old.amount || 0;
@@ -369,7 +411,7 @@ function load() {
 $('go').onclick = function () { var u = $('user').value.trim(); A.pw = u ? u + '\u0001' + $('pw').value : $('pw').value; load().catch(function (e) { toast(String(e)); }); };
 $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
 $('reload').onclick = function () { load().then(function () { toast('已更新'); }).catch(function (e) { toast(String(e)); }); };
-document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; render(); } };
+document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; if (A.tab === 'report') A.report = null; render(); } };
 $('list').onclick = function (e) {
   var b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.a) return;
   var id = b.dataset.id, a = b.dataset.a;
