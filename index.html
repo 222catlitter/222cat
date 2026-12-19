@@ -97,6 +97,8 @@
   .pp .hero{aspect-ratio:1/1;max-height:60vh;width:100%;display:flex;align-items:center;justify-content:center;font-size:120px;position:relative}
   .pp .hero .free{position:absolute;left:0;bottom:0;background:var(--ok);color:#fff;font-size:13px;padding:4px 10px}
   .pp .price{background:linear-gradient(90deg,#ee4d2d,#ff7337);color:#fff;padding:12px 14px;display:flex;align-items:baseline;gap:8px}
+  .tier{font-size:11px;color:#ee4d2d;background:#fff4f1;border-radius:4px;padding:2px 6px;margin:2px 0 6px;display:inline-block}.tier.big{display:block;font-size:13px;margin:0;border-radius:0;padding:8px 14px}
+  #promoBar{background:#fff8e1;color:#b26a00;font-size:13px;padding:8px 12px;text-align:center}
   .pp .price b{font-size:28px}.pp .price span{font-size:13px;opacity:.9}
   .pp h3{font-size:17px;margin:0 0 6px;line-height:1.4}
   .tags{display:flex;gap:6px;flex-wrap:wrap}
@@ -140,6 +142,7 @@
     <div style="margin-top:8px"><a href="javascript:void 0" onclick="openQO()" style="color:#ee4d2d;font-size:13px">🔎 查訂單／補填匯款末5碼</a></div>
   </section>
 
+  <div id="promoBar" style="display:none"></div>
   <div class="tabs" id="tabs"></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -250,11 +253,11 @@ var DEMO = {
   getStoreData: function (q) {
     var st = demoGet('f943', []).filter(function (x) { return x.on !== false && x.code === String(q && q.staff || '').toUpperCase(); })[0];
     var prods = demoGet('p943', DEMO_PRODUCTS).filter(function (p) { return p.on !== false; }).map(function (p) {
-      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, desc: p.desc || '', intro: p.intro || '',
+      return { code: p.code, name: p.name, category: p.category || '其他', kg: Number(p.kg) || 20, unit: p.unit || '包', price: Number(p.price) || 0, price2: Number(p.price2) || 0, price5: Number(p.price5) || 0, desc: p.desc || '', intro: p.intro || '',
         img: p.img || '', imgs: String(p.imgs || '').split(/[\n,]+/).filter(String) };
     });
-    if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) p.price = Number(st.prices[p.code]); });
-    return { staff: st ? { code: st.code, name: st.name } : null, texts: demoGet('t943', null), shopName: '943貓砂工廠直營', requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
+    if (st) prods.forEach(function (p) { if (Number((st.prices || {})[p.code]) > 0) { p.price = Number(st.prices[p.code]); p.price2 = 0; p.price5 = 0; } });
+    return { staff: st ? { code: st.code, name: st.name } : null, texts: demoGet('t943', null), shopName: '943貓砂工廠直營', promo: st ? null : demoGet('m943', null), requireName: true, codFee: 30, lineUrl: 'https://lin.ee/o1IawYR',
       bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: prods };
   },
   lookupCustomer: function (q) {
@@ -266,17 +269,22 @@ var DEMO = {
   quoteFees: function (q) {
     var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || '');
     var f = { cod: q.payment === '貨到付款' ? 30 : 0, remote: 0, isRemote: remote, remoteNote: remote ? '偏遠地區需另補運費，客服會跟你聯絡' : '' };
+    var g0 = cartTotal(), pm = S.staff ? null : demoGet('m943', null), left = g0;
+    f.promos = [];
+    if (pm && pm.fullOff > 0 && g0 >= pm.fullMin) { f.promos.push({ label: '滿 ' + pm.fullMin + ' 折 ' + pm.fullOff, amount: Math.min(pm.fullOff, left) }); left -= Math.min(pm.fullOff, left); }
+    if (pm && pm.firstOff > 0 && left > 0 && /new/i.test(q.account || '')) { f.promos.push({ label: '第一次購買折抵', amount: Math.min(pm.firstOff, left) }); left -= Math.min(pm.firstOff, left); }
+    f.promoOff = g0 - left;
     if (q.coupon) {
       var goods = cartTotal(), code = q.coupon.trim().toUpperCase();
       var c = demoGet('c943', DEMO_COUPONS).filter(function (x) { return x.on !== false && String(x.code).toUpperCase() === code; })[0];
       if (!c) { f.couponOk = false; f.couponMsg = '查無這張優惠券，請確認代碼'; }
       else if (goods < (Number(c.min) || 0)) { f.couponOk = false; f.couponMsg = '商品金額滿 $' + c.min + ' 才能使用這張優惠券'; }
-      else { var d = c.type === '折扣％' ? Math.round(goods * c.value / 100) : Number(c.value); d = Math.min(d, goods); f.couponOk = true; f.discount = d; f.couponCode = c.code; f.couponMsg = '已套用優惠券 ' + c.code + '，折 $' + d; }
+      else { var d = c.type === '折扣％' ? Math.round(goods * c.value / 100) : Number(c.value); d = Math.min(d, goods - f.promoOff); f.couponOk = true; f.discount = d; f.couponCode = c.code; f.couponMsg = '已套用優惠券 ' + c.code + '，折 $' + d; }
     }
     return f;
   },
   submitOrder: function (o) {
-    var f = DEMO.quoteFees(o), t = cartTotal() + f.cod - (f.discount || 0);
+    var f = DEMO.quoteFees(o), t = cartTotal() + f.cod - (f.discount || 0) - (f.promoOff || 0);
     var r = { ok: true, orderId: '261218WDEMO123', token: 'demo', total: t, fees: f, shipDate: '2026/12/19', payment: o.payment, bank: o.payment === '匯款' ? S.bank : null };
     DEMO.last = Object.assign({}, o, r); r.copyText = DEMO.text(DEMO.last); return r;
   },
@@ -320,7 +328,7 @@ function init() {
   else $('grid').innerHTML = '<div class="hint" style="grid-column:1/-1;text-align:center;padding:30px 0"><span class="spin" style="border-color:#ee4d2d;border-top-color:transparent"></span> 商品載入中…</div>';
   loadStore().then(applyStore).catch(function (e) { if (!S.products.length) toast('載入失敗：' + e); });
   function applyStore(d) {
-    S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
+    S.bank = d.bank; S.codFee = d.codFee || 0; S.promo = d.promo || null; promoBar(); S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
     applyTexts(d.texts);
     $('qn').style.display = S.requireName ? '' : 'none';
     var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
@@ -343,6 +351,7 @@ function init() {
     quote();
   };
   $('address').addEventListener('change', quote);
+  ['account', 'phone'].forEach(function (id) { $(id).addEventListener('change', function () { if ((S.promo || {}).firstOff > 0) quote(); }); });
   $('cpToggle').onclick = function () { $('cpBox').style.display = 'block'; $('cpToggle').style.display = 'none'; $('coupon').focus(); };
   $('cpBtn').onclick = applyCoupon;
   $('coupon').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyCoupon(); });
@@ -355,7 +364,7 @@ function render() {
     return '<div class="p' + (q ? ' sel' : '') + '"><div class="pic" onclick="openPP(\'' + c + '\')" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) +
       '<span class="kg">' + p.kg + '公斤/' + esc(p.unit) + '</span><span class="free">免運</span></div>' +
       '<div class="pi"><div class="pn" onclick="openPP(\'' + c + '\')">' + esc(p.name) + '</div><div class="pd">' + esc(p.desc) + '</div>' +
-      '<div class="pr"><small>$</small>' + p.price + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' +
+      '<div class="pr"><small>$</small>' + unitPrice(p, q || 1) + '<small style="color:#999"> /' + esc(p.unit) + '</small></div>' + tierHint(p) +
       '<div class="qty"><button onclick="add(\'' + c + '\',-1)">−</button><input inputmode="numeric" value="' + q +
       '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div></div></div>';
   }).join('');
@@ -365,7 +374,14 @@ function render() {
 function add(c, d) { setQ(c, (S.cart[c] || 0) + d); }
 function setQ(c, v) { v = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); if (v) S.cart[c] = v; else delete S.cart[c]; render(); if ($('checkout').classList.contains('on')) renderLines(); }
 function prod(c) { return S.products.filter(function (p) { return p.code === c; })[0]; }
-function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += p.price * S.cart[k]; }); return t; }
+function unitPrice(p, n) { return n >= 5 && p.price5 > 0 ? p.price5 : n >= 2 && p.price2 > 0 ? p.price2 : p.price; }
+function tierHint(p) {
+  var a = [];
+  if (p.price2 > 0 && p.price2 < p.price) a.push('2~4' + p.unit + ' $' + p.price2);
+  if (p.price5 > 0 && p.price5 < (p.price2 || p.price)) a.push('5' + p.unit + '以上 $' + p.price5);
+  return a.length ? '<div class="tier">多買更便宜：' + esc(a.join('、')) + '</div>' : '';
+}
+function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var p = prod(k); if (p) t += unitPrice(p, S.cart[k]) * S.cart[k]; }); return t; }
 
 // ---- 舊客：用蝦皮帳號帶入完整資料 ----
 // 讀商品（帶員工代碼 → 拿到該員工的專屬價格）；員工連結失效就回到官網價
@@ -376,6 +392,13 @@ function loadStore() {
     try { if (IS_GAS || API_URL) localStorage.setItem('d943', JSON.stringify({ staff: S.staff, t: Date.now(), d: d })); } catch (e) { }
     return d;
   });
+}
+function promoBar() {
+  var p = S.promo || {}, a = [];
+  if (p.fullOff > 0 && p.fullMin > 0) a.push('🎉 滿 $' + p.fullMin + ' 現折 $' + p.fullOff + (p.fullUntil ? '（到 ' + p.fullUntil.slice(5).replace('-', '/') + '）' : ''));
+  if (p.firstOff > 0) a.push('🎁 第一次購買再折 $' + p.firstOff);
+  var el = $('promoBar'); if (!el) return;
+  el.style.display = a.length ? '' : 'none'; el.textContent = a.join('　');
 }
 function setStore(d) {
   S.products = d.products;
@@ -434,8 +457,8 @@ function closeSheet() { $('checkout').classList.remove('on'); $('foot').style.di
 function renderLines() {
   $('lines').innerHTML = Object.keys(S.cart).map(function (k) {
     var p = prod(k); if (!p) return ''; var c = esc(k);
-    return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(p.price) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + '</small></span>' +
-      '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(p.price * S.cart[k]) + '</span></div>';
+    return '<div class="line"><span>' + esc(p.name) + '<br><small style="color:#999">' + money(unitPrice(p, S.cart[k])) + ' x ' + S.cart[k] + ' ' + esc(p.unit) + '</small></span>' +
+      '<span style="text-align:right"><div class="qty" style="margin-bottom:4px"><button onclick="add(\'' + c + '\',-1)">−</button><input value="' + S.cart[k] + '" onchange="setQ(\'' + c + '\',this.value)"><button onclick="add(\'' + c + '\',1)">＋</button></div>' + money(unitPrice(p, S.cart[k]) * S.cart[k]) + '</span></div>';
   }).join('') + '<div class="line"><span>運費</span><span style="color:#26aa99">免運</span></div><div id="feeLines"></div>';
   showFees(); quote();
   if (!Object.keys(S.cart).length) closeSheet();
@@ -445,9 +468,10 @@ function quote() {
   if (!$('checkout').classList.contains('on')) return;
   var addr = $('address').value.trim();
   S.fees = { cod: S.payment === '貨到付款' ? S.codFee : 0, remote: 0 }; showFees();
-  if (!addr && !S.coupon) return;
+  var pm = S.promo || {};
+  if (!addr && !S.coupon && !(pm.fullOff > 0 || pm.firstOff > 0)) return;
   var id = (S.qid = (S.qid || 0) + 1);
-  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' }).then(function (f) {
+  api('quoteFees', { address: addr, payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', account: $('account').value.trim(), phone: $('phone').value.trim() }).then(function (f) {
     if (id !== S.qid) return;
     S.fees = f; showFees();
     if (S.coupon) {
@@ -463,11 +487,12 @@ function applyCoupon() {
 }
 function showFees() {
   var f = S.fees || { cod: 0, remote: 0 }, h = '';
+  (f.promos || []).forEach(function (x) { h += '<div class="line"><span style="color:#26aa99">' + esc(x.label) + '</span><span style="color:#26aa99">−' + money(x.amount) + '</span></div>'; });
   if (f.discount) h += '<div class="line"><span style="color:#26aa99">優惠券 ' + esc(f.couponCode || '') + '</span><span style="color:#26aa99">−' + money(f.discount) + '</span></div>';
   if (f.cod) h += '<div class="line"><span>貨到付款手續費</span><span>' + money(f.cod) + '</span></div>';
   if (f.isRemote) h += '<div class="line"><span style="color:#ee4d2d">' + esc(f.remoteNote) + '</span><span style="white-space:nowrap;padding-left:8px">' + (f.remote ? money(f.remote) : '另計') + '</span></div>';
   if ($('feeLines')) $('feeLines').innerHTML = h;
-  $('total2').textContent = money(cartTotal() - (f.discount || 0) + (f.cod || 0) + (f.remote || 0));
+  $('total2').textContent = money(cartTotal() - (f.promoOff || 0) - (f.discount || 0) + (f.cod || 0) + (f.remote || 0));
 }
 
 function submit() {
@@ -576,7 +601,7 @@ function openPP(code) {
   var tags = String(p.desc || '').split('｜').filter(Boolean).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
   $('ppBody').innerHTML =
     '<div class="hero" style="background:' + ic[1] + '">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" data-f="' + ic[0] + '" onerror="imgFail(this)">' : ic[0]) + '<span class="free">全台免運</span></div>' +
-    '<div class="price"><b>' + money(p.price) + '</b><span>/ ' + esc(p.unit) + '（' + p.kg + '公斤）</span></div>' +
+    '<div class="price"><b>' + money(p.price) + '</b><span>/ ' + esc(p.unit) + '（' + p.kg + '公斤）</span></div>' + tierHint(p).replace('class="tier"', 'class="tier big"') +
     '<div class="card" style="border-radius:0"><h3>' + esc(p.name) + '</h3><div class="tags">' + tags + '<span class="tag">工廠直營</span></div></div>' +
     '<div class="card"><div class="ttl">選擇規格</div><div class="chips">' + sib.map(function (x) {
       return '<button class="chip' + (x.code === p.code ? ' on' : '') + '" onclick="openPP(\'' + esc(x.code) + '\')">' + esc(x.name.replace(/\s*\d+公斤$/, '')) + '<br><small style="color:#ee4d2d">' + money(x.price) + '</small></button>';
@@ -591,7 +616,7 @@ function openPP(code) {
   $('pp').querySelector('.panel').scrollTop = 0;
 }
 function ppQ(d, v) { S.ppQty = Math.max(1, Math.min(999, v != null ? (parseInt(v, 10) || 1) : S.ppQty + d)); $('ppQty').value = S.ppQty; ppSum(); }
-function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(p.price * S.ppQty) + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
+function ppSum() { var p = prod(S.pp); $('ppSum').textContent = '小計 ' + money(unitPrice(p, (S.cart[p.code] || 0) + S.ppQty) * S.ppQty) + (unitPrice(p, (S.cart[p.code] || 0) + S.ppQty) < p.price ? '（多件價 ' + money(unitPrice(p, (S.cart[p.code] || 0) + S.ppQty)) + '/' + p.unit + '）' : '') + '（共 ' + (p.kg * S.ppQty) + ' 公斤）'; }
 function closePP() { $('pp').classList.remove('on'); $('ppFoot').style.display = 'none'; }
 function ppAdd(buy) {
   var p = prod(S.pp); S.cart[p.code] = (S.cart[p.code] || 0) + S.ppQty; S.cat = p.category; S.ppQty = 1;

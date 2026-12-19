@@ -56,7 +56,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -89,6 +89,7 @@ function call(fn, args) {
         if (fn === 'adminSaveTexts') { cur = args[1]; try { localStorage.setItem('t943', JSON.stringify(cur)); } catch (e) { } }
         return ok(TEXT_DEFS.map(function (d) { return { key: d[0], value: cur.hasOwnProperty(d[0]) ? cur[d[0]] : d[1], label: d[2], def: d[1] }; }));
       }
+      if (fn === 'adminGetPromo' || fn === 'adminSavePromo') { if (fn === 'adminSavePromo') demoSet('m943', { fullMin: Number(args[1].fullMin) || 0, fullOff: Number(args[1].fullOff) || 0, fullUntil: args[1].fullUntil || '', firstOff: Number(args[1].firstOff) || 0 }); return ok(demoGet('m943', { fullMin: 0, fullOff: 0, fullUntil: '', firstOff: 0 })); }
       if (fn === 'adminGetProducts') return ok(demoGet('p943', DEMO_PRODUCTS));
       if (fn === 'adminSaveProducts') { demoSet('p943', args[1]); return ok(args[1]); }
       if (fn === 'adminGetStaff' || fn === 'adminSaveStaff') {
@@ -114,7 +115,7 @@ function call(fn, args) {
 }
 
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
-var OWNER_TABS = ['G', 'F', 'C', 'T', 'X', 'A', 'L'];
+var OWNER_TABS = ['G', 'F', 'C', 'M', 'T', 'X', 'A', 'L'];
 function render() {
   var d = A.data;
   var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), check: d.pending.filter(function (o) { return !o.canShip && o.check; }), wait: d.pending.filter(function (o) { return !o.canShip && !o.check; }), shipped: d.shipped };
@@ -122,9 +123,10 @@ function render() {
   var owner = !d.me || d.me.owner, sales = !!d.me && d.me.role === '業務';
   OWNER_TABS.forEach(function (k) { $('tab' + k).style.display = owner ? '' : 'none'; });
   $('tabP').style.display = owner || sales ? '' : 'none'; $('tabP').textContent = sales ? '我的業績' : '業績';
-  ['R', 'K', 'W', 'S', 'P', 'G', 'F', 'C', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'K', 'W', 'S', 'P', 'G', 'F', 'C', 'M', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
+  if (A.tab === 'promo') return renderPromo();
   if (A.tab === 'accounts') return renderAccounts();
   if (A.tab === 'log') return renderLog();
   if (A.tab === 'texts') return renderTexts();
@@ -235,6 +237,26 @@ function renderSettings() {
     if (!o.account) return toast('請填匯款帳號');
     this.disabled = true;
     call('adminSaveSettings', [A.pw, o]).then(function (r) { A.settings = r; renderSettings(); toast('已儲存，前台馬上生效'); }).catch(function (e) { $('xSave').disabled = false; toast(String(e)); });
+  };
+}
+// ---- 促銷 ----
+function renderPromo() {
+  if (!A.promo) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetPromo', [A.pw]).then(function (t) { A.promo = t; if (A.tab === 'promo') renderPromo(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  var t = A.promo, v = function (x) { return x ? x : ''; };
+  $('list').innerHTML = '<div class="card hint">數字填 0 或留空白就是不啟用。儲存後馬上生效，前台最上面會出現活動橫幅。<br>・件數階梯價（買 1 件／2~4 件／5 件以上）在「商品」分頁每個商品裡填。<br>・走員工連結的訂單不套用這裡的折扣（員工有自己的價格）。<br>・折扣只折商品金額，不折貨到付款手續費和偏遠運費；可以和優惠券一起用。</div>' +
+    '<div class="card pm1"><div class="top"><span class="id">滿額折</span></div><div class="g">' + fld('商品金額滿多少元', 'fullMin', v(t.fullMin), 'number') + fld('現折多少元', 'fullOff', v(t.fullOff), 'number') +
+    '<div class="f"><label>活動到期日（空白＝不限期）</label><input type="date" data-k="fullUntil" value="' + esc(t.fullUntil || '') + '"></div></div></div>' +
+    '<div class="card pm1"><div class="top"><span class="id">首購折</span></div><div class="g">' + fld('第一次購買折多少元', 'firstOff', v(t.firstOff), 'number') + '</div>' +
+    '<div class="hint">蝦皮帳號和手機在官網、客戶主檔都沒出現過才算第一次。提醒：客人換一個沒用過的帳號和手機就能再拿一次，金額建議不要設太高。</div></div>' +
+    '<div class="savebar"><button id="mSave">儲存促銷設定</button></div>';
+  $('mSave').onclick = function () {
+    var o = {}; readCards('.pm1').forEach(function (c) { for (var k in c) o[k] = c[k]; });
+    this.disabled = true;
+    call('adminSavePromo', [A.pw, o]).then(function (r) { A.promo = r; renderPromo(); toast('已儲存，前台馬上生效'); }).catch(function (e) { $('mSave').disabled = false; toast(String(e)); });
   };
 }
 // ---- 後台帳號 ----
@@ -348,11 +370,11 @@ function renderGoods() {
     call('adminGetProducts', [A.pw]).then(function (t) { A.goods = t; if (A.tab === 'goods') renderGoods(); }).catch(function (e) { toast(String(e)); });
     return;
   }
-  $('list').innerHTML = '<div class="card hint">改完按最下面的「儲存商品」，前台約 5 分鐘內更新。取消「上架」的商品客人看不到。<br>「代碼」會寫進訂單備註（例：礦(量)x40），已經在賣的商品請不要改代碼。</div>' +
+  $('list').innerHTML = '<div class="card hint">改完按最下面的「儲存商品」，前台約 5 分鐘內更新。多件價是「同一個商品」買到那個數量時，每一件都用那個單價算。取消「上架」的商品客人看不到。<br>「代碼」會寫進訂單備註（例：礦(量)x40），已經在賣的商品請不要改代碼。</div>' +
     A.goods.map(function (p, i) {
       return '<div class="card gp' + (p.on === false ? ' off' : '') + '" data-i="' + i + '"><div class="top"><span class="id">' + esc(p.name || '新商品') + '</span>' +
         '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (p.on === false ? '' : ' checked') + '>上架</label></div>' +
-        '<div class="g">' + fld('品名', 'name', p.name, '', 'wide') + fld('單價（元）', 'price', p.price, 'number') + fld('代碼', 'code', p.code) + fld('分類', 'category', p.category) +
+        '<div class="g">' + fld('品名', 'name', p.name, '', 'wide') + fld('單價（買 1 件，元）', 'price', p.price, 'number') + fld('買 2~4 件的單價（空白＝不打折）', 'price2', p.price2 || '', 'number') + fld('買 5 件以上的單價（空白＝同上一級）', 'price5', p.price5 || '', 'number') + fld('代碼', 'code', p.code) + fld('分類', 'category', p.category) +
         fld('每單位公斤', 'kg', p.kg, 'number') + fld('單位（包／箱）', 'unit', p.unit) + fld('一行說明（用｜分隔）', 'desc', p.desc, '', 'wide') + '</div>' +
         '<details><summary>商品介紹與圖片</summary>' +
         '<div class="f"><label>商品介紹（可換行）</label><textarea rows="4" data-k="intro">' + esc(p.intro) + '</textarea></div>' +
@@ -361,7 +383,7 @@ function renderGoods() {
         '<div class="act"><button class="ghost" data-del="' + i + '">刪除這個商品</button></div></details></div>';
     }).join('') + '<div class="savebar"><button id="gSave">儲存商品</button><button class="ghost" id="gAdd">＋ 新增商品</button></div>';
   $('gSave').onclick = saveGoods;
-  $('gAdd').onclick = function () { A.goods = readGoods(); A.goods.push({ on: true, code: '', name: '', category: '', kg: 20, unit: '包', price: '', desc: '免運', intro: '', img: '', imgs: '' }); renderGoods(); window.scrollTo(0, document.body.scrollHeight); };
+  $('gAdd').onclick = function () { A.goods = readGoods(); A.goods.push({ on: true, code: '', name: '', category: '', kg: 20, unit: '包', price: '', price2: '', price5: '', desc: '免運', intro: '', img: '', imgs: '' }); renderGoods(); window.scrollTo(0, document.body.scrollHeight); };
   [].forEach.call(document.querySelectorAll('[data-del]'), function (b) { b.onclick = function () { A.goods = readGoods(); A.goods.splice(Number(b.dataset.del), 1); renderGoods(); toast('已從清單移除，按「儲存商品」才會生效'); }; });
 }
 function readCards(sel) {
@@ -371,10 +393,12 @@ function readCards(sel) {
     return o;
   });
 }
-function readGoods() { return readCards('.gp').map(function (p) { p.kg = Number(p.kg) || 20; p.price = p.price === '' ? '' : Number(p.price); return p; }); }
+function readGoods() { return readCards('.gp').map(function (p) { p.kg = Number(p.kg) || 20; p.price = p.price === '' ? '' : Number(p.price); p.price2 = Number(p.price2) || ''; p.price5 = Number(p.price5) || ''; return p; }); }
 function saveGoods() {
   var list = readGoods(), bad = list.filter(function (p) { return !p.code || !p.name || !(p.price > 0); })[0];
   if (bad) return toast('每個商品都要有代碼、品名和大於 0 的價格');
+  bad = list.filter(function (p) { return (p.price2 && p.price2 > p.price) || (p.price5 && p.price5 > (p.price2 || p.price)); })[0];
+  if (bad) return toast('「' + bad.name + '」買越多應該越便宜，請檢查多件價');
   $('gSave').disabled = true;
   call('adminSaveProducts', [A.pw, list]).then(function (t) { A.goods = t; renderGoods(); toast('商品已儲存，前台約 5 分鐘內更新'); }).catch(function (e) { $('gSave').disabled = false; toast(String(e)); });
 }
