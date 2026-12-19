@@ -137,7 +137,10 @@ function render() {
     codes.map(function (c) { return '<option value="' + esc(c) + '"' + (A.sf === c ? ' selected' : '') + '>' + esc(c + ' ' + sn[c]) + '</option>'; }).join('') +
     '<option value="-"' + (A.sf === '-' ? ' selected' : '') + '>官網直接下單</option></select></div>' : '';
   var empty = { ready: '目前沒有可出貨的訂單。', check: '沒有等對帳的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
-  $('list').innerHTML = pick + (A.tab === 'check' && rows.length ? '<div class="card hint">客人已經填了末5碼。請到銀行明細核對末5碼和金額，確定收到再按「收款完成」，訂單才會進「可出貨」。</div>' : '') +
+  $('list').innerHTML = pick + (A.tab === 'check' && rows.length ? '<div class="card hint">客人已經填了末5碼。請到銀行明細核對末5碼和金額，確定收到再按「收款完成」，訂單才會進「可出貨」。</div>' +
+      (sales ? '' : '<div class="card"><div style="font-weight:700;margin-bottom:6px">對帳小幫手</div><div class="hint" style="margin-bottom:6px">把網路銀行的入帳明細整段複製貼在下面（每筆一行），會自動找出末5碼和金額都對得上的訂單。明細只在你的瀏覽器比對，不會上傳。</div>' +
+      '<textarea id="bkText" rows="4" style="width:100%;border:1px solid var(--bd);border-radius:2px;padding:8px;font-size:14px;font-family:inherit" placeholder="例：2026/12/19 轉帳存入 902 帳號末五碼 12345"></textarea>' +
+      '<div class="act"><button id="bkGo">比對</button><button class="ok" id="bkPaid" style="display:none"></button></div><div id="bkOut" class="hint" style="margin-top:6px"></div></div>') : '') +
     (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單。確定已經收到款，可以直接按「收款完成」讓它變成可出貨。</div>' : '') +
     (rows.length ? rows.map(function (o) {
     var paid = o.status === '已收款', cod = o.pay === '貨到付款', id = esc(o.id);
@@ -155,6 +158,36 @@ function render() {
         '<button class="ghost" data-a="copy" data-id="' + id + '">複製訂單</button></div>' : '') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
   if ($('sfPick')) $('sfPick').onchange = function () { A.sf = this.value; render(); };
+  if ($('bkGo')) {
+    $('bkGo').onclick = function () {
+      var m = matchBank($('bkText').value, groups.check);
+      A.bkHit = m.hit.map(function (o) { return o.id; });
+      $('bkOut').innerHTML = (m.hit.length ? '<b style="color:#237804">對到了 ' + m.hit.length + ' 張：</b>' + m.hit.map(function (o) { return esc(o.id) + '（末5碼 ' + esc(o.last5) + '，$' + esc(o.amount) + '）'; }).join('、') : '沒有末5碼和金額都對得上的訂單。') +
+        (m.half.length ? '<br><b style="color:#ad2102">末5碼有出現但金額不同，請人工確認：</b>' + m.half.map(function (o) { return esc(o.id) + '（末5碼 ' + esc(o.last5) + '，應收 $' + esc(o.amount) + '）'; }).join('、') : '') +
+        (m.none.length ? '<br>明細裡找不到：' + m.none.map(function (o) { return esc(o.id) + '（末5碼 ' + esc(o.last5) + '）'; }).join('、') : '');
+      var b = $('bkPaid'); b.style.display = m.hit.length ? '' : 'none'; b.textContent = '把對到的 ' + m.hit.length + ' 張標記收款完成';
+    };
+    $('bkPaid').onclick = function () {
+      var ids = (A.bkHit || []).slice(), b = this; b.disabled = true;
+      (function next() {
+        if (!ids.length) { toast('已標記收款完成'); return render(); }
+        call('adminAction', [A.pw, ids.shift(), 'paid']).then(function (d) { A.data = d; next(); }).catch(function (e) { toast(String(e)); render(); });
+      })();
+    };
+  }
+}
+// 銀行明細比對：同一行同時出現末5碼和訂單金額（金額可有逗號）＝對到；只出現末5碼＝請人工確認
+function matchBank(text, orders) {
+  var lines = String(text || '').split(/\n/).map(function (l) { return l.replace(/,(?=\d{3})/g, ''); }).filter(function (l) { return /\d/.test(l); });
+  var out = { hit: [], half: [], none: [] };
+  orders.forEach(function (o) {
+    var l5 = String(o.last5), amt = String(Math.round(Number(o.amount)));
+    var has = lines.filter(function (l) { return new RegExp('(^|\\D)\\d*' + l5 + '(\\D|$)').test(l); });
+    if (!has.length) return out.none.push(o);
+    var full = has.some(function (l) { return new RegExp('(^|[^\\d.])' + amt + '(\\.0+)?(\\D|$)').test(l); });
+    (full ? out.hit : out.half).push(o);
+  });
+  return out;
 }
 // ---- 業績：官網售價 − 批發價 − 運費 ＝ 員工賺 ----
 function renderReport() {
