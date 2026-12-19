@@ -148,7 +148,8 @@ function render() {
   var owner = !d.me || d.me.owner, sales = !!d.me && d.me.role === '業務';
   OWNER_TABS.forEach(function (k) { $('tab' + k).style.display = owner ? '' : 'none'; });
   $('tabF').style.display = owner || sales ? '' : 'none'; $('tabF').textContent = sales ? '我的售價' : '員工'; $('tabE').style.display = sales ? 'none' : '';
-  $('tabP').style.display = owner || sales ? '' : 'none'; $('tabP').textContent = sales ? '我的業績' : '業績';
+  var selfRep = sales || (!owner && !!(d.me && d.me.staff));
+  $('tabP').style.display = owner || selfRep ? '' : 'none'; $('tabP').textContent = selfRep ? '我的業績' : '業績';
   ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs .grp'), function (g) { var n = g.nextElementSibling, any = false; while (n && n.tagName === 'BUTTON') { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } g.style.display = any ? '' : 'none'; });
   if (A.tab === 'report') return renderReport();
@@ -235,7 +236,7 @@ function matchBank(text, orders) {
 }
 // ---- 業績：官網售價 − 批發價 − 運費 ＝ 員工賺 ----
 function renderReport() {
-  var sales = A.data.me && A.data.me.role === '業務';
+  var sales = A.data.me && (A.data.me.role === '業務' || (!A.data.me.owner && !!A.data.me.staff));
   if (!A.report) {
     $('list').innerHTML = '<div class="card hint">讀取中…</div>';
     call('adminStaffReport', [A.pw, sales ? '' : (A.rcode || '')]).then(function (t) { A.report = t; if (A.tab === 'report') renderReport(); }).catch(function (e) { toast(String(e)); });
@@ -376,7 +377,7 @@ function renderAccounts() {
         '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (a.on === false ? '' : ' checked') + '>啟用</label></div>' +
         '<div class="g">' + fld('帳號（英文數字）', 'user', a.user) + fld('姓名', 'name', a.name) +
         '<div><label>權限</label><select data-k="role"><option' + (a.role === '員工' || !a.role ? ' selected' : '') + '>員工</option><option' + (a.role === '業務' ? ' selected' : '') + '>業務</option><option' + (a.role === '老闆' ? ' selected' : '') + '>老闆</option></select></div>' +
-        fld('業務代碼（權限選業務才要填，例 P001）', 'staff', a.staff || '') +
+        fld('業務代碼（業務必填；員工兼業務也填，例 P001）', 'staff', a.staff || '') +
         '<div><label>' + (a.hasPw ? '新密碼（不改就留空白）' : '密碼（至少 6 個字）') + '</label><input data-k="newPw" type="password" autocomplete="new-password"></div></div>' +
         '<div class="act"><button class="ghost" data-adel="' + i + '">刪除</button></div></div>';
     }).join('') + '<div class="savebar"><button id="aSave">儲存帳號</button><button class="ghost" id="aAdd">＋ 新增帳號</button></div>';
