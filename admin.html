@@ -408,8 +408,8 @@ function renderStaff() {
     return;
   }
   var m = function (n) { return '$' + Number(n || 0).toLocaleString(); };
-  $('list').innerHTML = (A.mine ? '<div class="card hint">這是你的專屬連結和售價。客人從你的連結下單會看到這裡的價格。<b style="width:auto">宅配售價不能低於「批發價＋代送費」，自取售價不能低於批發價</b>，不然會虧錢。批發價由公司在出貨工具設定。</div>'
-      : '<div class="card hint"><b style="width:auto">人員以出貨工具為準：</b>新增、改名、停用請到出貨工具的「人員」做，這裡會自動帶入（約 10 分鐘）。這裡只設定 Email、備註和每個人賣給客人的價格。<br>每個商品旁邊會顯示這個人的批發價（出貨工具）和每件代送費；售價低於成本會擋下來。打勾「可自己改售價」的人，用業務帳號登入後可以自己改。</div>') +
+  $('list').innerHTML = (A.mine ? '<div class="card hint">這是你的專屬連結和售價。客人從你的連結下單會看到這裡的價格。<b style="width:auto">宅配售價不能低於「批發價＋工廠運費」，自取售價不能低於批發價</b>，不然會虧錢。批發價由公司在出貨工具設定。</div>'
+      : '<div class="card hint"><b style="width:auto">人員以出貨工具為準：</b>新增、改名、停用請到出貨工具的「人員」做，這裡會自動帶入（約 10 分鐘）。這裡只設定 Email、備註和每個人賣給客人的價格。<br>每個商品旁邊會顯示這個人的批發價（出貨工具）和工廠寄貨運費（這是業務付給工廠的成本，不會加到客人身上）；售價低於成本會擋下來。打勾「可自己改售價」的人，用業務帳號登入後可以自己改。</div>') +
     (A.toolOk === false ? '<div class="card hint" style="color:#ad2102">讀不到出貨工具的人員和批發價，請通知我檢查。</div>' : '') +
     A.staff.map(function (f, i) {
       var link = f.code ? staffLink(f.code) : '', np = Object.keys(f.prices || {}).length + Object.keys(f.pick || {}).length;
@@ -420,7 +420,7 @@ function renderStaff() {
         (A.mine ? '' : '<div class="g">' + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') +
           '<div><label>&nbsp;</label><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label></div></div>') +
         (link && !f.notInTool ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '') +
-        '<details' + (A.mine ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">售價（已設定 ' + np + ' 項）　每件代送費 ' + m(f.ship) + '</summary>' +
+        '<details' + (A.mine ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">售價（已設定 ' + np + ' 項）　工廠運費 1 件 ' + m(f.ship) + '（業務的成本，客人不用付）</summary>' +
         (canEdit ? '' : '<div class="hint">老闆還沒開放你自己改售價，要改請找老闆。</div>') +
         '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr><th style="text-align:left;padding:4px">商品</th><th style="text-align:right;padding:4px">批發價</th><th style="padding:4px">宅配售價</th><th style="text-align:right;padding:4px">每件賺</th><th style="padding:4px">自取售價</th><th style="text-align:right;padding:4px">每件賺</th></tr>' +
         (A.sprods || []).map(function (p) {
