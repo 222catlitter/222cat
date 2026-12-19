@@ -531,7 +531,9 @@ function showDone(o) {
   } else {
     h += '<div class="step"><h4><i>' + (++n) + '</i>貨到付款</h4>收貨時請準備 <b style="color:#ee4d2d">' + money(o.total) + '</b>（含貨到付款手續費 ' + money(S.codFee) + '）</div>';
   }
-  if (S.lineUrl) h += '<div class="step"><h4><i>' + (++n) + '</i>' + esc(S.texts.lineTitle) + '</h4><div class="hint" style="margin:0 0 8px">' + esc(S.texts.lineHint) + '</div>' +
+  if (o.lineBind) h += '<div class="step"><h4><i>' + (++n) + '</i>用 LINE 收出貨通知</h4><div class="hint" style="margin:0 0 8px">按下面按鈕會打開我們的官方 LINE，並幫你打好一句「綁定…」，直接按傳送就完成，出貨時會用 LINE 通知你。</div>' +
+    '<a class="line-btn' + (ready ? ' pulse' : '') + '" href="' + esc(o.lineBind) + '" target="_blank" rel="noopener">用 LINE 收出貨通知</a></div>';
+  else if (S.lineUrl) h += '<div class="step"><h4><i>' + (++n) + '</i>' + esc(S.texts.lineTitle) + '</h4><div class="hint" style="margin:0 0 8px">' + esc(S.texts.lineHint) + '</div>' +
     '<a class="line-btn' + (ready ? ' pulse' : '') + '" href="' + esc(S.lineUrl) + '" target="_blank" rel="noopener">' + esc(S.texts.lineButton) + '</a></div>';
   h += '</div><button class="btn ghost" style="width:100%" onclick="finish()">' + (ready ? '完成，繼續購物' : '稍後再填，先繼續購物') + '</button>';
   $('doneBox').innerHTML = h;
