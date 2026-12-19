@@ -504,7 +504,7 @@ function renderTexts() {
   }
   $('list').innerHTML = '<div class="card"><div class="hint" style="margin-bottom:12px">改完按最下面的「儲存」，前台大約 5 分鐘內更新。標籤和公告留空白就不顯示。</div>' +
     A.texts.map(function (t) {
-      return '<div class="tx"><label>' + esc(t.label) + '</label><textarea rows="' + (t.value.length > 30 ? 2 : 1) + '" data-k="' + esc(t.key) + '">' + esc(t.value) + '</textarea></div>';
+      return '<div class="tx"><label>' + esc(t.label) + '</label><textarea rows="' + (/^faq/.test(t.key) ? 5 : t.value.length > 30 ? 2 : 1) + '" data-k="' + esc(t.key) + '">' + esc(t.value) + '</textarea></div>';
     }).join('') + '<div class="act"><button id="txSave">儲存</button><button class="ghost" id="txReset">全部還原成預設</button></div></div>';
   $('txSave').onclick = function () { saveTexts(false); };
   $('txReset').onclick = function () { saveTexts(true); };
@@ -512,7 +512,7 @@ function renderTexts() {
 function saveTexts(reset) {
   var o = {};
   if (reset) A.texts.forEach(function (t) { o[t.key] = t.def; });
-  else [].forEach.call(document.querySelectorAll('#list textarea'), function (el) { o[el.dataset.k] = el.value.replace(/[\r\n]+/g, ' ').trim(); });
+  else [].forEach.call(document.querySelectorAll('#list textarea'), function (el) { o[el.dataset.k] = /^faq/.test(el.dataset.k) ? el.value.replace(/\r/g, '').trim() : el.value.replace(/[\r\n]+/g, ' ').trim(); });
   var b = $('txSave'); b.disabled = true;
   call('adminSaveTexts', [A.pw, o]).then(function (t) { A.texts = t; renderTexts(); toast(reset ? '已還原成預設文字' : '已儲存，前台約 5 分鐘內更新'); })
     .catch(function (e) { b.disabled = false; toast(String(e)); });
