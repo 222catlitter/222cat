@@ -132,11 +132,12 @@
     <div class="ttl" data-t="oldTitle">舊客快速訂購</div>
     <div class="search">
       <input id="q" data-tp="accountPlaceholder" placeholder="請輸入蝦皮帳號" autocomplete="off" autocapitalize="off" enterkeyhint="search">
-      <input id="qn" data-tp="namePlaceholder" placeholder="收件人姓名" autocomplete="off" style="display:none">
+      <input id="qn" data-tp="keyPlaceholder" placeholder="手機末 3 碼（蝦皮舊客填收件人姓名）" autocomplete="off" style="display:none">
       <button class="btn" id="qBtn">帶入</button>
     </div>
     <div class="hint" id="qHint" data-t="oldHint">輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。</div>
     <div id="matches"></div>
+    <div style="margin-top:8px"><a href="javascript:void 0" onclick="openQO()" style="color:#ee4d2d;font-size:13px">🔎 查訂單／補填匯款末5碼</a></div>
   </section>
 
   <div class="tabs" id="tabs"></div>
@@ -160,6 +161,7 @@
       <div class="lbl">手機號碼 <span class="req">*</span></div><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
       <div class="hint" id="phoneHint" style="display:none;color:#ee4d2d">上次留的是蝦皮轉接電話，官網出貨打不通，請填你的手機號碼。</div>
       <div class="lbl">收件地址 <span class="req">*</span></div><input id="address" autocomplete="street-address" placeholder="含郵遞區號、縣市、區、路名門牌、樓層">
+      <div class="lbl">Email（選填，填了會寄訂單確認信）</div><input id="email" type="email" inputmode="email" autocomplete="email">
       <div class="lbl" data-t="remarkLabel">配送備註（例：管理室代收、有人收貨、幾點後配送）</div>
       <textarea id="remark" rows="2"></textarea>
     </div>
@@ -201,6 +203,16 @@
 <div class="foot" id="ppFoot" style="display:none"><div class="in" style="padding:0">
   <div class="ppbar" style="width:100%"><button class="btn ghost" onclick="ppAdd(false)">🛒 加入購物車</button><button class="btn" onclick="ppAdd(true)">直接購買</button></div>
 </div></div>
+<div class="sheet" id="qo"><div class="panel" style="padding-bottom:20px">
+  <div class="top"><button class="x" onclick="$('qo').classList.remove('on')">‹</button><h2>查訂單</h2><span style="width:32px"></span></div>
+  <div class="card" style="margin-top:10px">
+    <div class="lbl">蝦皮帳號</div><input id="qoAcc" autocomplete="off" autocapitalize="off">
+    <div class="lbl">下單時留的手機末 3 碼</div><input id="qoKey" inputmode="numeric" maxlength="3" autocomplete="off">
+    <button class="btn" id="qoBtn" style="width:100%;margin-top:10px" onclick="queryOrders()">查詢</button>
+    <div class="hint" id="qoMsg">只查得到在官網下的訂單。</div>
+  </div>
+  <div id="qoList"></div>
+</div></div>
 <div class="sheet" id="doneSheet"><div class="panel" style="padding-bottom:20px"><div class="top"><span style="width:32px"></span><h2>訂單完成</h2><button class="x" id="doneX">×</button></div><div class="done" id="doneBox"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -213,7 +225,7 @@ function post(fn, args) {
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw j.error; return j.data; }, function (e) { throw (e && e.message) || '連線失敗，請再試一次'; });
 }
-var TEXT_DEFAULTS = {"logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
+var TEXT_DEFAULTS = {"keyPlaceholder": "手機末 3 碼（蝦皮舊客填收件人姓名）", "logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
 var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '', texts: TEXT_DEFAULTS };
 
 // ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
@@ -247,9 +259,9 @@ var DEMO = {
   },
   lookupCustomer: function (q) {
     if (!q.account || q.account.length < 3) return { found: false, message: '請輸入蝦皮帳號' };
-    if (!q.name) return { found: false, message: '請輸入收件人姓名' };
+    if (!q.name) return { found: false, message: '請輸入手機末 3 碼（蝦皮舊客填收件人姓名）' };
     if (/new/i.test(q.account)) return { found: false, isNew: true, message: '這個帳號還沒有訂購紀錄。這次下單後會幫你記住，下次輸入帳號就直接帶入。' };
-    return { found: true, name: q.name, phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', remark: '無上樓管理室代收', items: [{ code: '礦(量)', qty: 3 }, { code: '20松', qty: 1 }], lastDate: '2026/12/10' };
+    return { found: true, name: /^\d+$/.test(q.name) ? '範例客人' : q.name, phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', remark: '無上樓管理室代收', items: [{ code: '礦(量)', qty: 3 }, { code: '20松', qty: 1 }], lastDate: '2026/12/10' };
   },
   quoteFees: function (q) {
     var remote = /澎湖|金門|連江|琉球|蘭嶼|綠島/.test(q.address || '');
@@ -268,6 +280,13 @@ var DEMO = {
     var r = { ok: true, orderId: '261218WDEMO123', token: 'demo', total: t, fees: f, shipDate: '2026/12/19', payment: o.payment, bank: o.payment === '匯款' ? S.bank : null };
     DEMO.last = Object.assign({}, o, r); r.copyText = DEMO.text(DEMO.last); return r;
   },
+  queryOrders: function (q) {
+    if (!/^\d{3}$/.test(String(q.key))) throw new Error('請輸入下單時留的手機末 3 碼');
+    if (/new/i.test(q.account)) return { orders: [], message: '查不到訂單。請確認帳號和下單時留的手機末 3 碼。' };
+    return { bank: S.bank, orders: [
+      { id: '261219WDEMO456', time: '2026/12/19 10:20', status: '待匯款', pay: '匯款', amount: 806, fee: '', shipDate: '2026/12/21', shipped: '', items: ['礦砂小球 x 3包'], needLast5: true, token: 'demo' },
+      { id: '261210WDEMO123', time: '2026/12/10 15:02', status: '已出貨', pay: '貨到付款', amount: 299, fee: '貨到+30', shipDate: '2026/12/11', shipped: '2026/12/11 09:30', items: ['台灣松木砂 20公斤 x 1包'], needLast5: false, token: '' }] };
+  },
   updateLast5: function (q) { if (!/^\d{5}$/.test(q.last5)) throw new Error('請輸入 5 碼數字'); return { ok: true, copyText: DEMO.last ? DEMO.text(DEMO.last, q.last5) : '【943官網訂單】\n訂單編號：' + q.orderId + '\n付款方式：匯款（已付款，末5碼 ' + q.last5 + '）' }; }
 };
 
@@ -282,7 +301,7 @@ function applyTexts(t) {
     el.textContent = v;
     if (k === 'badge1' || k === 'badge2' || k === 'notice') el.style.display = v ? '' : 'none';
   });
-  [].forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.placeholder = S.texts[el.dataset.tp]; });
+  [].forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.placeholder = S.texts[el.dataset.tp] || el.placeholder; });
   var logo = document.querySelector('.logo'); logo.style.fontSize = S.texts.logo.length > 3 ? '11px' : '15px';
   document.title = S.texts.shopName + '｜線上訂購';
 }
@@ -295,18 +314,23 @@ function store(v) { try { if (v === undefined) return JSON.parse(localStorage.ge
 function init() {
   if (!IS_GAS && !API_URL) { $('demo').innerHTML = '預覽模式：資料是假的，下單不會真的送出。<a href="admin.html">看後台預覽</a>'; $('demo').style.display = 'block'; }
   try { var qs = /[?&]s=([A-Za-z0-9_-]{1,20})/.exec(location.search); S.staff = (qs ? qs[1] : localStorage.getItem('s943') || '').toUpperCase(); } catch (e) { S.staff = ''; }
-  loadStore().then(function (d) {
+  var cached = null;
+  if (IS_GAS || API_URL) try { cached = JSON.parse(localStorage.getItem('d943') || 'null'); } catch (e) { }
+  if (cached && cached.staff === S.staff && cached.d && Date.now() - cached.t < 7 * 86400000) { setStore(cached.d); applyStore(cached.d); } // 先顯示上次的商品，背景再更新
+  else $('grid').innerHTML = '<div class="hint" style="grid-column:1/-1;text-align:center;padding:30px 0"><span class="spin" style="border-color:#ee4d2d;border-top-color:transparent"></span> 商品載入中…</div>';
+  loadStore().then(applyStore).catch(function (e) { if (!S.products.length) toast('載入失敗：' + e); });
+  function applyStore(d) {
     S.bank = d.bank; S.codFee = d.codFee || 0; S.requireName = !!d.requireName; S.lineUrl = d.lineUrl || '';
     applyTexts(d.texts);
     $('qn').style.display = S.requireName ? '' : 'none';
     var cats = []; d.products.forEach(function (p) { if (cats.indexOf(p.category) < 0) cats.push(p.category); });
-    S.cat = cats[0];
+    if (cats.indexOf(S.cat) < 0) S.cat = cats[0];
     $('tabs').innerHTML = cats.map(function (c) { return '<button class="tab" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
     $('tabs').onclick = function (e) { if (e.target.dataset.c) { S.cat = e.target.dataset.c; render(); } };
     var b = d.bank || {};
     $('bankInfo').innerHTML = '匯款銀行：<b>' + esc(b.bankName) + '</b><br>帳號：<b>' + esc(b.account) + '</b><br>戶名：<b>' + esc(b.holder) + '</b>';
     render(); showPending();
-  }).catch(function (e) { toast('載入失敗：' + e); });
+  }
   $('qBtn').onclick = lookup;
   ['q', 'qn'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') lookup(); }); });
   $('doneX').onclick = function () { $('doneSheet').classList.remove('on'); showPending(); };
@@ -347,12 +371,16 @@ function cartTotal() { var t = 0; Object.keys(S.cart).forEach(function (k) { var
 // 讀商品（帶員工代碼 → 拿到該員工的專屬價格）；員工連結失效就回到官網價
 function loadStore() {
   return api('getStoreData', { staff: S.staff || '' }).then(function (d) {
-    S.products = d.products;
-    S.staff = d.staff ? d.staff.code : '';
+    setStore(d);
     try { if (S.staff) localStorage.setItem('s943', S.staff); else localStorage.removeItem('s943'); } catch (e) { }
-    var el = $('stf'); el.textContent = d.staff ? '服務專員：' + d.staff.name : ''; el.style.display = d.staff ? '' : 'none';
+    try { if (IS_GAS || API_URL) localStorage.setItem('d943', JSON.stringify({ staff: S.staff, t: Date.now(), d: d })); } catch (e) { }
     return d;
   });
+}
+function setStore(d) {
+  S.products = d.products;
+  S.staff = d.staff ? d.staff.code : '';
+  var el = $('stf'); el.textContent = d.staff ? '服務專員：' + d.staff.name : ''; el.style.display = d.staff ? '' : 'none';
 }
 // 這個帳號綁定的員工跟目前不同 → 換成該員工的價格
 function switchStaff(code) {
@@ -362,14 +390,14 @@ function switchStaff(code) {
 function lookup() {
   var acc = $('q').value.trim(), nm = $('qn').value.trim();
   if (!acc) return toast('請輸入蝦皮帳號');
-  if (S.requireName && !nm) return toast('請輸入收件人姓名');
+  if (S.requireName && !nm) return toast('請輸入手機末 3 碼（蝦皮舊客填收件人姓名）');
   var b = $('qBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  api('lookupCustomer', { account: acc, name: nm }).then(function (r) {
+  api('lookupCustomer', { account: acc, key: nm, name: nm }).then(function (r) {
     b.disabled = false; b.textContent = '帶入';
     $('account').value = acc;
     if (!r.found) {
       $('matches').innerHTML = ''; $('qHint').textContent = r.message;
-      if (r.isNew && nm) $('name').value = nm;
+      if (r.isNew && nm && !/^\d+$/.test(nm)) $('name').value = nm;
       return;
     }
     if (r.staff && r.staff !== S.staff) { switchStaff(r.staff).then(function () { fill(r); }, function () { fill(r); }); return; }
@@ -391,7 +419,7 @@ function lookup() {
   }
 }
 function clearOld() {
-  ['q', 'qn', 'name', 'phone', 'address', 'remark', 'account'].forEach(function (id) { $(id).value = ''; });
+  ['q', 'qn', 'name', 'phone', 'address', 'remark', 'account', 'email'].forEach(function (id) { $(id).value = ''; });
   $('matches').innerHTML = ''; $('phoneHint').style.display = 'none'; S.cart = {}; render();
 }
 
@@ -444,13 +472,13 @@ function showFees() {
 
 function submit() {
   var o = { account: $('account').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), address: $('address').value.trim(),
-    remark: $('remark').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' };
+    remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '' };
   if (!o.account) return toast('請填寫蝦皮帳號');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
   if (o.address.length < 8) return toast('請填寫完整地址');
   if (!o.payment) return toast('請選擇付款方式');
-  var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中';
+  var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中，約 5 秒';
   api('submitOrder', o).then(function (r) {
     b.disabled = false; b.textContent = '送出訂單';
     if (r.repriced) { switchStaff(r.staff).then(function () { toast('已換成這個帳號的專屬價格，請確認金額後再送出一次'); }); return; }
@@ -501,6 +529,42 @@ function showPending() {
   var o = store();
   if (o && (o.payment !== '匯款' || o.last5)) { store(null); o = null; }
   $('pending').innerHTML = o ? '<div class="pend" onclick="showDone(store())">📌 訂單 ' + esc(o.orderId) + ' 還沒完成：匯款後請填末5碼，點這裡繼續 ›</div>' : '';
+}
+
+// ---- 查訂單：帳號＋手機末 3 碼 → 看狀態、補填末5碼 ----
+function openQO() {
+  if (!$('qoAcc').value) $('qoAcc').value = $('q').value.trim();
+  $('qo').classList.add('on');
+}
+function queryOrders() {
+  var acc = $('qoAcc').value.trim(), key = $('qoKey').value.trim();
+  if (!acc) return toast('請輸入蝦皮帳號');
+  if (!/^\d{3}$/.test(key)) return toast('請輸入手機末 3 碼');
+  var b = $('qoBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  api('queryOrders', { account: acc, key: key }).then(function (r) {
+    b.disabled = false; b.textContent = '查詢';
+    $('qoMsg').textContent = r.orders.length ? '找到 ' + r.orders.length + ' 張訂單（最多顯示最近 10 張）。' : r.message;
+    var bk = r.bank || {};
+    $('qoList').innerHTML = r.orders.map(function (o, i) {
+      return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(o.id) + '</b><span style="color:' + (o.status === '已出貨' ? '#26aa99' : '#ee4d2d') + ';font-weight:700">' + esc(o.status) + '</span></div>' +
+        '<div class="hint" style="margin:4px 0">下單 ' + esc(o.time) + '　' + (o.shipped ? '出貨 ' + esc(o.shipped) : '預計出貨 ' + esc(o.shipDate)) + '</div>' +
+        '<div>' + o.items.map(esc).join('<br>') + '</div>' +
+        '<div style="margin-top:4px">' + esc(o.pay) + '　<b style="color:#ee4d2d">' + money(o.amount) + '</b>' + (o.fee ? '<span class="hint">（' + esc(o.fee) + '）</span>' : '') + '</div>' +
+        (o.needLast5 ? '<div class="bank" style="margin:8px 0 0">銀行：' + esc(bk.bankName) + '<br>帳號：' + esc(bk.account) + '<br>戶名：' + esc(bk.holder) + '</div>' +
+          '<div class="search" style="margin-top:8px"><input id="q5_' + i + '" inputmode="numeric" maxlength="5" placeholder="匯款帳號末5碼"><button class="btn" data-q5="' + i + '">送出</button></div>' : '') + '</div>';
+    }).join('');
+    [].forEach.call(document.querySelectorAll('[data-q5]'), function (btn) {
+      btn.onclick = function () {
+        var o = r.orders[Number(btn.dataset.q5)], v = $('q5_' + btn.dataset.q5).value.trim();
+        if (!/^\d{5}$/.test(v)) return toast('請輸入 5 碼數字');
+        btn.disabled = true;
+        api('updateLast5', { orderId: o.id, token: o.token, last5: v }).then(function () {
+          var p = store(); if (p && p.orderId === o.id) { store(null); showPending(); }
+          toast('已收到末5碼，對帳後出貨'); queryOrders();
+        }).catch(function (e) { btn.disabled = false; toast(String(e)); });
+      };
+    });
+  }).catch(function (e) { b.disabled = false; b.textContent = '查詢'; toast(String(e)); });
 }
 
 // ---- 商品頁 ----

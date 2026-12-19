@@ -50,11 +50,13 @@
 <header><h1>943官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
 <main>
   <div class="card" id="login">
-    <div style="margin-bottom:8px">請輸入後台密碼</div>
-    <div style="display:flex;gap:8px"><input id="pw" type="password" autocomplete="current-password"><button id="go" style="white-space:nowrap">登入</button></div>
+    <div style="margin-bottom:8px">後台登入</div>
+    <input id="user" placeholder="帳號（老闆用主密碼登入請留空白）" autocomplete="username" autocapitalize="off" style="margin-bottom:8px">
+    <div style="display:flex;gap:8px"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"><button id="go" style="white-space:nowrap">登入</button></div>
+    <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button></div>
+    <div class="tabs"><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="goods" id="tabG">商品</button><button data-t="staff" id="tabF">員工</button><button data-t="coupons" id="tabC">優惠券</button><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></div>
     <div id="list"></div>
   </div>
 </main>
@@ -73,7 +75,7 @@ var DEMO_COUPONS = [{"code": "CAT50", "type": "折抵金額", "value": 50, "min"
 function demoGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v || d; } catch (e) { return d; } }
 function demoSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 var DEMO = { pending: [
-  { id: '261218WAB3K7Q2', account: 'abc123', note: '無上樓管理室代收，礦(量)x60、20松x1', name: '9王小明', phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', kg: 80, qty: 4, amount: 1073, fee: '', pay: '匯款', status: '已填末5碼，可出貨', last5: '12345', canShip: true, date: '2026/12/19', time: '2026/12/18 21:40', copyText: '【943官網訂單】\n訂單編號：261218WAB3K7Q2\n付款方式：匯款（已付款，末5碼 12345）' },
+  { id: '261218WAB3K7Q2', account: 'abc123', note: '無上樓管理室代收，礦(量)x60、20松x1', name: '9王小明', phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', kg: 80, qty: 4, amount: 1073, fee: '', pay: '匯款', status: '待對帳', last5: '12345', canShip: false, check: true, date: '2026/12/19', time: '2026/12/18 21:40', copyText: '【943官網訂單】\n訂單編號：261218WAB3K7Q2\n付款方式：匯款（已付款，末5碼 12345）' },
   { id: '261218WCD9P2M4', account: 'newbuyer', note: '有人收貨，20松x2', name: '9陳小華', phone: '0922333444', address: '830高雄市鳳山區範例街8號', kg: 40, qty: 2, amount: 568, fee: '貨到+30', pay: '貨到付款', status: '貨到付款', canShip: true, last5: '', date: '2026/12/19', time: '2026/12/18 21:45', copyText: '【943官網訂單】\n訂單編號：261218WCD9P2M4\n付款方式：貨到付款' },
   { id: '261218WEF5T8N6', account: 'catlover88', note: '放門口，無塵x20', name: '9林小美', phone: '0933555666', address: '710臺南市永康區範例路20號', kg: 20, qty: 1, amount: 740, fee: '', pay: '匯款', status: '待匯款', last5: '', date: '2026/12/19', time: '2026/12/18 21:50', copyText: '' }
 ], shipped: [] };
@@ -93,24 +95,33 @@ function call(fn, args) {
         if (fn === 'adminSaveStaff') demoSet('f943', args[1]);
         return ok({ staff: demoGet('f943', []), products: demoGet('p943', DEMO_PRODUCTS).map(function (p) { return { code: p.code, name: p.name, price: p.price }; }) });
       }
+      if (fn === 'adminGetSettings' || fn === 'adminSaveSettings') { if (fn === 'adminSaveSettings') demoSet('b943', args[1]); return ok(demoGet('b943', { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂', notifyEmail: '' })); }
+      if (fn === 'adminGetAccounts' || fn === 'adminSaveAccounts') { if (fn === 'adminSaveAccounts') demoSet('a943', args[1].map(function (a) { return { user: a.user.toLowerCase(), name: a.name, role: a.role, on: a.on, hasPw: true }; })); return ok(demoGet('a943', [])); }
+      if (fn === 'adminGetLog') return ok([{ time: '12/19 12:40', who: '老闆', action: '收款完成', target: '261218WAB3K7Q2', detail: '' }, { time: '12/19 12:31', who: '老闆', action: '儲存商品', target: '', detail: '改價：20松 269→279' }]);
       if (fn === 'adminGetCoupons') return ok(demoGet('c943', DEMO_COUPONS));
       if (fn === 'adminSaveCoupons') { args[1].forEach(function (c) { c.code = String(c.code).toUpperCase(); c.used = c.used || 0; }); demoSet('c943', args[1]); return ok(args[1]); }
       if (fn === 'adminAction') {
         var i = DEMO.pending.findIndex(function (o) { return o.id === args[1]; }), o = DEMO.pending[i];
         if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
-        else { o.status = args[2] === 'paid' ? '已收款' : (o.pay === '匯款' ? '待匯款' : '貨到付款'); o.canShip = args[2] === 'paid' || o.pay === '貨到付款' || !!o.last5; }
+        else { o.status = args[2] === 'paid' ? '已收款' : (o.pay === '匯款' ? (o.last5 ? '待對帳' : '待匯款') : '貨到付款'); o.canShip = args[2] === 'paid' || o.pay === '貨到付款'; o.check = !o.canShip && !!o.last5; }
       }
-      ok(JSON.parse(JSON.stringify(DEMO)));
+      var out = JSON.parse(JSON.stringify(DEMO)); out.me = { user: '老闆', name: '老闆', owner: true }; ok(out);
     }, 300);
   });
 }
 
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
+var OWNER_TABS = ['G', 'F', 'C', 'T', 'X', 'A', 'L'];
 function render() {
   var d = A.data;
-  var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), wait: d.pending.filter(function (o) { return !o.canShip; }), shipped: d.shipped };
-  $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
-  ['R', 'W', 'S', 'G', 'F', 'C', 'T'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  var groups = { ready: d.pending.filter(function (o) { return o.canShip; }), check: d.pending.filter(function (o) { return !o.canShip && o.check; }), wait: d.pending.filter(function (o) { return !o.canShip && !o.check; }), shipped: d.shipped };
+  $('tabR').textContent = '可出貨（' + groups.ready.length + '）'; $('tabK').textContent = '待對帳（' + groups.check.length + '）'; $('tabW').textContent = '待匯款（' + groups.wait.length + '）';
+  var owner = !d.me || d.me.owner;
+  OWNER_TABS.forEach(function (k) { $('tab' + k).style.display = owner ? '' : 'none'; });
+  ['R', 'K', 'W', 'S', 'G', 'F', 'C', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  if (A.tab === 'settings') return renderSettings();
+  if (A.tab === 'accounts') return renderAccounts();
+  if (A.tab === 'log') return renderLog();
   if (A.tab === 'texts') return renderTexts();
   if (A.tab === 'goods') return renderGoods();
   if (A.tab === 'coupons') return renderCoupons();
@@ -120,8 +131,9 @@ function render() {
   var pick = codes.length ? '<div class="card" style="padding:8px 12px"><label style="display:inline">只看這位員工的訂單：</label> <select id="sfPick" style="width:auto"><option value="">全部</option>' +
     codes.map(function (c) { return '<option value="' + esc(c) + '"' + (A.sf === c ? ' selected' : '') + '>' + esc(c + ' ' + sn[c]) + '</option>'; }).join('') +
     '<option value="-"' + (A.sf === '-' ? ' selected' : '') + '>官網直接下單</option></select></div>' : '';
-  var empty = { ready: '目前沒有可出貨的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
-  $('list').innerHTML = pick + (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單，還不算完成。確定已經收到款，可以按「收款完成」讓它變成可出貨。</div>' : '') +
+  var empty = { ready: '目前沒有可出貨的訂單。', check: '沒有等對帳的訂單。', wait: '沒有等匯款的訂單。', shipped: '還沒有出貨紀錄。' }[A.tab];
+  $('list').innerHTML = pick + (A.tab === 'check' && rows.length ? '<div class="card hint">客人已經填了末5碼。請到銀行明細核對末5碼和金額，確定收到再按「收款完成」，訂單才會進「可出貨」。</div>' : '') +
+    (A.tab === 'wait' && rows.length ? '<div class="card hint">這些是選匯款、但客人還沒填末5碼的訂單。確定已經收到款，可以直接按「收款完成」讓它變成可出貨。</div>' : '') +
     (rows.length ? rows.map(function (o) {
     var paid = o.status === '已收款', cod = o.pay === '貨到付款', id = esc(o.id);
     return '<div class="card"><div class="top"><span class="id">' + id + '</span><span class="st ' + stClass(o.status) + '">' + esc(o.status) + '</span>' +
@@ -139,6 +151,62 @@ function render() {
   }).join('') : '<div class="card hint">' + empty + '</div>');
   if ($('sfPick')) $('sfPick').onchange = function () { A.sf = this.value; render(); };
 }
+// ---- 匯款設定 ----
+function renderSettings() {
+  if (!A.settings) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetSettings', [A.pw]).then(function (t) { A.settings = t; if (A.tab === 'settings') renderSettings(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  var t = A.settings;
+  $('list').innerHTML = '<div class="card hint">客人選匯款時看到的銀行資料。儲存後馬上生效，修改會記在「紀錄」。</div>' +
+    '<div class="card st1"><div class="g">' + fld('銀行（例：台灣銀行 004 北屯分行）', 'bankName', t.bankName, '', 'wide') + fld('帳號', 'account', t.account) + fld('戶名', 'holder', t.holder) +
+    fld('新訂單通知信收件人（空白＝你的 Google 帳號；多個用逗號；填「不寄」就不通知）', 'notifyEmail', t.notifyEmail || '', '', 'wide') + '</div></div>' +
+    '<div class="savebar"><button id="xSave">儲存匯款設定</button></div>';
+  $('xSave').onclick = function () {
+    var o = readCards('.st1')[0];
+    if (!o.account) return toast('請填匯款帳號');
+    this.disabled = true;
+    call('adminSaveSettings', [A.pw, o]).then(function (r) { A.settings = r; renderSettings(); toast('已儲存，前台馬上生效'); }).catch(function (e) { $('xSave').disabled = false; toast(String(e)); });
+  };
+}
+// ---- 後台帳號 ----
+function renderAccounts() {
+  if (!A.accounts) {
+    $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+    call('adminGetAccounts', [A.pw]).then(function (t) { A.accounts = t; if (A.tab === 'accounts') renderAccounts(); }).catch(function (e) { toast(String(e)); });
+    return;
+  }
+  $('list').innerHTML = '<div class="card hint">每人一組帳號，誰按了收款、出貨、改價都會記在「紀錄」。<br>權限「員工」只能看訂單、按收款完成和出貨；「老闆」可以改商品、價格、員工、優惠券、匯款資料和帳號。<br>你原本的主密碼（帳號留空白）仍然可以登入，算老闆。</div>' +
+    (A.accounts.length ? '' : '<div class="card hint">還沒有個人帳號，按下面的「＋ 新增帳號」。</div>') +
+    A.accounts.map(function (a, i) {
+      return '<div class="card ac' + (a.on === false ? ' off' : '') + '"><div class="top"><span class="id">' + esc(a.user || '新帳號') + '</span>' +
+        '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (a.on === false ? '' : ' checked') + '>啟用</label></div>' +
+        '<div class="g">' + fld('帳號（英文數字）', 'user', a.user) + fld('姓名', 'name', a.name) +
+        '<div><label>權限</label><select data-k="role"><option' + (a.role === '老闆' ? '' : ' selected') + '>員工</option><option' + (a.role === '老闆' ? ' selected' : '') + '>老闆</option></select></div>' +
+        '<div><label>' + (a.hasPw ? '新密碼（不改就留空白）' : '密碼（至少 6 個字）') + '</label><input data-k="newPw" type="password" autocomplete="new-password"></div></div>' +
+        '<div class="act"><button class="ghost" data-adel="' + i + '">刪除</button></div></div>';
+    }).join('') + '<div class="savebar"><button id="aSave">儲存帳號</button><button class="ghost" id="aAdd">＋ 新增帳號</button></div>';
+  var read = function () { var old = A.accounts; return readCards('.ac').map(function (a, i) { a.hasPw = !!(old[i] && old[i].hasPw); return a; }); };
+  $('aAdd').onclick = function () { A.accounts = read(); A.accounts.push({ user: '', name: '', role: '員工', on: true, hasPw: false }); renderAccounts(); };
+  [].forEach.call(document.querySelectorAll('[data-adel]'), function (b) { b.onclick = function () { A.accounts = read(); A.accounts.splice(Number(b.dataset.adel), 1); renderAccounts(); toast('已從清單移除，按「儲存帳號」才會生效'); }; });
+  $('aSave').onclick = function () {
+    var list = read(), bad = list.filter(function (a) { return !/^[A-Za-z0-9_-]{2,20}$/.test(a.user) || (!a.hasPw && String(a.newPw || '').length < 6) || (a.newPw && a.newPw.length < 6); })[0];
+    if (bad) return toast('帳號「' + (bad.user || '（空白）') + '」請確認：帳號用英文數字，密碼至少 6 個字');
+    this.disabled = true;
+    call('adminSaveAccounts', [A.pw, list]).then(function (t) { A.accounts = t; renderAccounts(); toast('帳號已儲存'); }).catch(function (e) { $('aSave').disabled = false; toast(String(e)); });
+  };
+}
+// ---- 操作紀錄 ----
+function renderLog() {
+  $('list').innerHTML = '<div class="card hint">讀取中…</div>';
+  call('adminGetLog', [A.pw]).then(function (rows) {
+    if (A.tab !== 'log') return;
+    $('list').innerHTML = '<div class="card hint">最近 200 筆。完整紀錄在試算表「官網操作紀錄」分頁。</div>' + (rows.length ? '<div class="card">' + rows.map(function (r) {
+      return '<div class="row" style="border-bottom:1px solid #f0f0f0;padding:4px 0"><span class="hint">' + esc(r.time) + '</span>　' + esc(r.who) + '　<span style="font-weight:700">' + esc(r.action) + '</span>' + (r.target ? '　' + esc(r.target) : '') + (r.detail ? '<div class="hint">' + esc(r.detail) + '</div>' : '') + '</div>';
+    }).join('') + '</div>' : '<div class="card hint">還沒有紀錄。</div>');
+  }).catch(function (e) { toast(String(e)); });
+}
 // ---- 員工（專屬下單連結＋專屬價格）----
 var SITE_URL = 'https://943good-dot.github.io/520cat/';
 function staffLink(code) { return SITE_URL + '?s=' + encodeURIComponent(code); }
@@ -154,7 +222,7 @@ function renderStaff() {
       var link = f.code ? staffLink(f.code) : '';
       return '<div class="card sf' + (f.on === false ? ' off' : '') + '"><div class="top"><span class="id">' + esc(f.code ? f.code + ' ' + (f.name || '') : '新員工') + '</span><span class="st">' + (f.orders || 0) + ' 張單　$' + (f.amount || 0) + '</span>' +
         '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (f.on === false ? '' : ' checked') + '>啟用</label></div>' +
-        '<div class="g">' + fld('代碼（英文數字，例 P001）', 'code', f.code) + fld('姓名（客人會看到）', 'name', f.name) + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') + '</div>' +
+        '<div class="g">' + fld('代碼（英文數字，例 P001）', 'code', f.code) + fld('姓名（客人會看到）', 'name', f.name) + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') + '</div>' +
         (link ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '<div class="row hint">儲存後才會有專屬連結</div>') +
         '<details style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">專屬價格（已設定 ' + Object.keys(f.prices || {}).length + ' 項）</summary><div class="g" style="margin-top:8px">' +
         (A.sprods || []).map(function (p) {
@@ -165,7 +233,7 @@ function renderStaff() {
         '<button class="ghost" data-fdel="' + i + '">刪除</button></div></div>';
     }).join('') + '<div class="savebar"><button id="fSave">儲存員工</button><button class="ghost" id="fAdd">＋ 新增員工</button></div>';
   $('fSave').onclick = saveStaff;
-  $('fAdd').onclick = function () { A.staff = readStaff(); A.staff.push({ code: '', name: '', on: true, note: '', prices: {} }); renderStaff(); window.scrollTo(0, document.body.scrollHeight); };
+  $('fAdd').onclick = function () { A.staff = readStaff(); A.staff.push({ code: '', name: '', on: true, note: '', email: '', prices: {} }); renderStaff(); window.scrollTo(0, document.body.scrollHeight); };
   [].forEach.call(document.querySelectorAll('[data-fdel]'), function (b) { b.onclick = function () { A.staff = readStaff(); A.staff.splice(Number(b.dataset.fdel), 1); renderStaff(); toast('已從清單移除，按「儲存員工」才會生效'); }; });
   [].forEach.call(document.querySelectorAll('[data-flink]'), function (b) { b.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.flink).then(function () { toast('已複製連結'); }, function () { toast('複製失敗，請手動選取連結'); }); }; });
   [].forEach.call(document.querySelectorAll('[data-fqr]'), function (b) { b.onclick = function () { window.open('https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=20&data=' + encodeURIComponent(b.dataset.fqr), '_blank'); }; });
@@ -298,7 +366,7 @@ function saveTexts(reset) {
 function load() {
   return call('adminList', [A.pw]).then(function (d) { A.data = d; $('login').style.display = 'none'; $('app').style.display = 'block'; $('reload').style.display = ''; render(); });
 }
-$('go').onclick = function () { A.pw = $('pw').value; load().catch(function (e) { toast(String(e)); }); };
+$('go').onclick = function () { var u = $('user').value.trim(); A.pw = u ? u + '\u0001' + $('pw').value : $('pw').value; load().catch(function (e) { toast(String(e)); }); };
 $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
 $('reload').onclick = function () { load().then(function () { toast('已更新'); }).catch(function (e) { toast(String(e)); }); };
 document.querySelector('.tabs').onclick = function (e) { if (e.target.dataset.t) { A.tab = e.target.dataset.t; render(); } };
