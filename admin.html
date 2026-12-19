@@ -102,8 +102,8 @@ function call(fn, args) {
       }
       if (fn === 'adminGetSettings' || fn === 'adminSaveSettings') { if (fn === 'adminSaveSettings') demoSet('b943', args[1]); return ok(demoGet('b943', { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂', notifyEmail: '' })); }
       if (fn === 'adminGetAccounts' || fn === 'adminSaveAccounts') { if (fn === 'adminSaveAccounts') demoSet('a943', args[1].map(function (a) { return { user: a.user.toLowerCase(), name: a.name, role: a.role, on: a.on, hasPw: true }; })); return ok(demoGet('a943', [])); }
-      if (fn === 'adminStaffReport') return ok({ code: args[1] || '', names: { P001: '小陳' }, toolOk: true, shipPer: 70, rows: [
-        { id: '261219WDEMO789', staff: 'P001', time: '2026/12/19 11:50', month: '2026/12', shipped: '', status: '貨到付款', pay: '貨到付款', account: 'stf1', name: '周小姐', items: ['台灣松木砂 20公斤 x 2（批發 200）'], qty: 2, paid: 630, extra: 30, goods: 600, cost: 400, ship: 140, profit: 60, missing: [] },
+      if (fn === 'adminStaffReport') return ok({ code: args[1] || '', names: { P001: '小陳' }, toolOk: true, shipPer: 70, shipMulti: 50, rows: [
+        { id: '261219WDEMO789', staff: 'P001', day: '2026/12/19', time: '2026/12/19 11:50', month: '2026/12', shipped: '', status: '貨到付款', pay: '貨到付款', account: 'stf1', name: '周小姐', items: ['台灣松木砂 20公斤 x 2（出貨工具 松 40公斤 × 10）'], qty: 2, paid: 630, extra: 30, goods: 600, cost: 400, ship: 100, profit: 100, missing: [], dlvBy: 'P001', dlvFee: 80, dlvPer: 40, county: '台中市' },
         { id: '261120WDEMO111', staff: 'P001', time: '2026/11/20 09:10', month: '2026/11', shipped: '2026/11/21 09:00', status: '已出貨', pay: '匯款', account: 'stf2', name: '吳先生', items: ['5號無塵砂 20公斤 x 1（批發 650）'], qty: 1, paid: 760, extra: 0, goods: 760, cost: 650, ship: 70, profit: 40, missing: [] }] });
       if (fn === 'adminGetPickups' || fn === 'adminSavePickups') { if (fn === 'adminSavePickups') demoSet('k943', args[1]); return ok(demoGet('k943', [])); }
       if (fn === 'adminPrecheck' || fn === 'adminTestOrders' || fn === 'adminItemMap') return ok([]);
@@ -113,7 +113,8 @@ function call(fn, args) {
       if (fn === 'adminSaveCoupons') { args[1].forEach(function (c) { c.code = String(c.code).toUpperCase(); c.used = c.used || 0; }); demoSet('c943', args[1]); return ok(args[1]); }
       if (fn === 'adminAction') {
         var i = DEMO.pending.findIndex(function (o) { return o.id === args[1]; }), o = DEMO.pending[i];
-        if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
+        if (/^dlv:/.test(args[2])) { (o || DEMO.shipped.filter(function (x) { return x.id === args[1]; })[0]).dlv = args[2].slice(4); }
+        else if (args[2] === 'ship') { DEMO.pending.splice(i, 1); o.shipped = '2026/12/18 22:00'; DEMO.shipped.unshift(o); }
         else { o.status = args[2] === 'paid' ? '已收款' : (o.pay === '匯款' ? (o.last5 ? '待對帳' : '待匯款') : '貨到付款'); o.canShip = args[2] === 'paid' || o.pay === '貨到付款'; o.check = !o.canShip && !!o.last5; }
       }
       var out = JSON.parse(JSON.stringify(DEMO)); out.me = { user: '老闆', name: '老闆', owner: true }; ok(out);
@@ -169,6 +170,8 @@ function render() {
       (activeReq(o) ? '<div class="row" style="background:#fff1f0;padding:6px;border-radius:2px"><b style="color:#ad2102">客人申請</b>' + esc(o.req) + '</div>' : '') +
       '<div class="row"><b>帳號</b>' + esc(o.account) + (o.staff ? '　<b style="margin-left:8px">業務</b>' + esc(o.staff + ' ' + (sn[o.staff] || '')) : '') + '</div>' +
       '<div class="row"><b>備註商品</b>' + esc(o.note) + '（' + esc(o.kg) + ' 公斤 / ' + esc(o.qty) + ' 件）</div>' +
+      (o.way !== '自取' && !sales && !o.cancelled ? '<div class="row"><b>誰送</b><select class="dlvSel" data-id="' + id + '" style="width:auto;padding:2px 4px"><option value="">貨運（工廠寄）</option>' +
+        codes.map(function (c) { return '<option value="' + esc(c) + '"' + (o.dlv === c ? ' selected' : '') + '>' + esc(c + ' ' + sn[c]) + ' 自己送（算代送費）</option>'; }).join('') + '</select></div>' : '') +
       '<div class="row hint">下單 ' + esc(o.time) + '　出貨日 ' + esc(o.date) + (o.shipped ? '　已出貨 ' + esc(o.shipped) : '') + '</div>' +
       (o.cancelled ? '<div class="act"><span style="color:#ad2102;font-weight:700;margin-right:8px">已取消</span><button class="ghost" data-a="uncancel" data-id="' + id + '">恢復這張訂單</button></div>' :
       activeReq(o) && live ? '<div class="act"><button class="ok" data-a="cancel" data-id="' + id + '">同意取消</button><button data-a="reqdone" data-id="' + id + '">已處理（改好了／不取消）</button>' + (o.canShip && !/取消/.test(o.req) ? '<button data-a="ship" data-id="' + id + '">出貨</button>' : '') + '</div>' :
@@ -179,6 +182,11 @@ function render() {
         : '<div class="act"><button class="ghost" data-a="msg" data-id="' + id + '">' + (o.shipped ? '複製出貨通知文字' : '複製通知文字') + '</button></div>') + '</div>';
   }).join('') : '<div class="card hint">' + empty + '</div>');
   if ($('sfPick')) $('sfPick').onchange = function () { A.sf = this.value; render(); };
+  Array.prototype.forEach.call(document.querySelectorAll('.dlvSel'), function (el) {
+    el.onchange = function () { el.disabled = true; var v = el.value;
+      call('adminAction', [A.pw, el.dataset.id, 'dlv:' + v]).then(function (d) { A.data = d; A.report = null; render(); toast(v ? '已記錄由 ' + v + ' 代送，業績頁會算代送費' : '已改回貨運'); }).catch(function (e) { el.disabled = false; toast(String(e)); });
+    };
+  });
   if ($('bkGo')) {
     $('bkGo').onclick = function () {
       var m = matchBank($('bkText').value, groups.check);
@@ -222,28 +230,31 @@ function renderReport() {
   R.rows.forEach(function (o) { if (o.month && months.indexOf(o.month) < 0) months.push(o.month); });
   if (A.rmonth === undefined) A.rmonth = months[0] || '';
   var rows = R.rows.filter(function (o) { return !A.rmonth || o.month === A.rmonth; });
+  var mineSold = function (o) { return !R.code || o.staff === R.code; }, mineDlv = function (o) { return o.dlvBy && (!R.code || o.dlvBy === R.code); };
   var m = function (n) { return '$' + Number(n || 0).toLocaleString(); };
-  var sum = {}, days = {};
+  var sum = {}, days = {}, P = function (c) { return sum[c] = sum[c] || { n: 0, goods: 0, cost: 0, ship: 0, profit: 0, bad: 0, dlv: 0, dn: 0 }; };
   rows.forEach(function (o) {
-    var s = sum[o.staff] = sum[o.staff] || { n: 0, goods: 0, cost: 0, ship: 0, profit: 0, bad: 0 };
-    s.n++; s.goods += o.goods; s.cost += o.cost; s.ship += o.ship; if (o.profit == null) s.bad++; else s.profit += o.profit;
-    if (o.ship) { var k = (o.day || o.time.slice(0, 10)) + '|' + o.staff, dd = days[k] = days[k] || { day: o.day || o.time.slice(0, 10), staff: o.staff, qty: 0, ship: 0, n: 0 }; dd.qty += o.qty; dd.ship += o.ship; dd.n++; }
+    if (o.staff && mineSold(o)) { var s = P(o.staff); s.n++; s.goods += o.goods; s.cost += o.cost; s.ship += o.ship; if (o.profit == null) s.bad++; else s.profit += o.profit; }
+    if (mineDlv(o)) {
+      var t = P(o.dlvBy); t.dlv += o.dlvFee; t.dn++;
+      var k = (o.day || o.time.slice(0, 10)) + '|' + o.dlvBy, dd = days[k] = days[k] || { day: o.day || o.time.slice(0, 10), staff: o.dlvBy, qty: 0, fee: 0, n: 0 }; dd.qty += o.qty; dd.fee += o.dlvFee; dd.n++;
+    }
   });
   var th = 'style="text-align:left;padding:6px 4px;border-bottom:1px solid #eee;white-space:nowrap"', td = 'style="padding:6px 4px;border-bottom:1px solid #f3f3f3;vertical-align:top"', tdr = 'style="padding:6px 4px;border-bottom:1px solid #f3f3f3;text-align:right;white-space:nowrap;vertical-align:top"';
-  var dayKeys = Object.keys(days).sort().reverse();
-  $('list').innerHTML = '<div class="card hint"><b style="width:auto">怎麼算：</b>訂單售價 ＝ 客人付的商品錢（不含貨到手續費、偏遠運費）。給工廠的商品成本 ＝ 出貨工具的批發價 × 數量。代送費 ＝ 工廠幫你寄給客人，每件 ' + m(R.shipPer) + '（自取的單不收）。<b style="width:auto">應付工廠 ＝ 商品成本 ＋ 代送費</b>；利潤 ＝ 訂單售價 − 應付工廠。批發價和代送費在出貨工具設定，約 10 分鐘後這裡跟著變。' + (R.toolOk ? '' : '<br><b style="color:#ad2102;width:auto">讀不到出貨工具的批發價，請通知我檢查。</b>') + '</div>' +
+  var dayKeys = Object.keys(days).sort().reverse(), sold = rows.filter(function (o) { return o.staff && mineSold(o); });
+  $('list').innerHTML = '<div class="card hint"><b style="width:auto">怎麼算：</b>訂單售價 ＝ 客人付的商品錢（不含貨到手續費、偏遠運費）。給工廠的商品成本 ＝ 出貨工具批發價 × 出貨工具數量（20松 按松木砂公斤；B奶量等量販 1 份＝20 公斤，10 公斤包算 0.5 份）。運費 ＝ 工廠寄出的運費：整張單 1 件 ' + m(R.shipPer) + '，2 件以上每件 ' + m(R.shipMulti == null ? R.shipPer : R.shipMulti) + '；件數 ＝ 總公斤 ÷ 20 無條件進位；自取不收。<b style="width:auto">應付工廠 ＝ 商品成本 ＋ 運費</b>；利潤 ＝ 訂單售價 − 應付工廠。<br><b style="width:auto">代送費</b> ＝ 員工自己把貨送到客人家，工廠給員工的錢（出貨工具「代送費（員工配送）」：依縣市、件數級距 1 件｜2~4 件｜5 件以上的每件價 × 件數）。在「訂單」分頁的訂單卡選「誰送」才會算。' + (R.toolOk ? '' : '<br><b style="color:#ad2102;width:auto">讀不到出貨工具的批發價，請通知我檢查。</b>') + '</div>' +
     '<div class="card" style="padding:8px 12px">' + (sales ? '' : '<label style="display:inline">員工：</label> <select id="rCode" style="width:auto"><option value="">全部</option>' + codes.map(function (c) { return '<option value="' + esc(c) + '"' + (R.code === c ? ' selected' : '') + '>' + esc(c + ' ' + R.names[c]) + '</option>'; }).join('') + '</select>　') +
     '<label style="display:inline">月份：</label> <select id="rMonth" style="width:auto"><option value="">全部</option>' + months.map(function (x) { return '<option' + (A.rmonth === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
-    (Object.keys(sum).length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">合計' + (A.rmonth ? '（' + esc(A.rmonth) + '）' : '') + '</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>人員</th><th ' + th + '>單數</th><th ' + th + '>訂單售價</th><th ' + th + '>給工廠商品成本</th><th ' + th + '>代送費</th><th ' + th + '>應付工廠</th><th ' + th + '>利潤</th></tr>' +
+    (Object.keys(sum).length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">合計' + (A.rmonth ? '（' + esc(A.rmonth) + '）' : '') + '</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>人員</th><th ' + th + '>單數</th><th ' + th + '>訂單售價</th><th ' + th + '>給工廠商品成本</th><th ' + th + '>運費</th><th ' + th + '>應付工廠</th><th ' + th + '>利潤</th><th ' + th + '>代送費</th><th ' + th + '>共賺</th></tr>' +
       Object.keys(sum).sort().map(function (c) { var s = sum[c];
-        return '<tr><td ' + td + '>' + esc(c + ' ' + (R.names[c] || '')) + '</td><td ' + tdr + '>' + s.n + '</td><td ' + tdr + '>' + m(s.goods) + '</td><td ' + tdr + '>' + m(s.cost) + '</td><td ' + tdr + '>' + m(s.ship) + '</td><td ' + tdr + '><b>' + m(s.cost + s.ship) + '</b></td><td ' + tdr + ' ><b style="color:#237804">' + m(s.profit) + '</b>' + (s.bad ? '<div style="color:#ad2102;font-size:12px">' + s.bad + ' 張沒設批發價未算</div>' : '') + '</td></tr>'; }).join('') + '</table></div>' : '') +
-    (dayKeys.length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">代送明細（工廠幫忙寄）</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>日期</th>' + (sales ? '' : '<th ' + th + '>人員</th>') + '<th ' + th + '>單數</th><th ' + th + '>送幾件</th><th ' + th + '>代送費</th></tr>' +
-      dayKeys.map(function (k) { var x = days[k]; return '<tr><td ' + td + '>' + esc(x.day) + '</td>' + (sales ? '' : '<td ' + td + '>' + esc(x.staff + ' ' + (R.names[x.staff] || '')) + '</td>') + '<td ' + tdr + '>' + x.n + '</td><td ' + tdr + '>' + x.qty + '</td><td ' + tdr + '>' + m(x.ship) + '</td></tr>'; }).join('') + '</table></div>' : '') +
-    (rows.length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">訂單明細</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>日期</th><th ' + th + '>訂單售價</th><th ' + th + '>給工廠商品成本</th><th ' + th + '>代送費</th><th ' + th + '>利潤</th><th ' + th + '>明細</th></tr>' +
-      rows.map(function (o) {
-        return '<tr><td ' + td + '>' + esc(o.day || o.time.slice(0, 10)) + '</td><td ' + tdr + '>' + m(o.goods) + '</td><td ' + tdr + '>' + m(o.cost) + '</td><td ' + tdr + '>' + m(o.ship) + (o.way === '自取' ? '<div style="font-size:12px;color:#999">自取</div>' : '') + '</td><td ' + tdr + '><b style="color:#237804">' + (o.profit == null ? '未算' : m(o.profit)) + '</b></td>' +
-          '<td ' + td + ' ><div>' + esc(o.name) + '　' + esc(o.account) + (sales ? '' : '　' + esc(o.staff + ' ' + (R.names[o.staff] || ''))) + '</div><div class="hint">' + o.items.map(esc).join('、') + '</div><div class="hint">' + esc(o.id) + '　' + esc(o.pay) + '　' + (o.shipped ? '已出貨 ' + esc(o.shipped) : esc(o.status)) + (o.extra ? '　客人另付手續費／運費 ' + m(o.extra) : '') + '</div></td></tr>';
-      }).join('') + '</table></div>' : '<div class="card hint">這個條件下沒有訂單。</div>');
+        return '<tr><td ' + td + '>' + esc(c + ' ' + (R.names[c] || '')) + '</td><td ' + tdr + '>' + s.n + '</td><td ' + tdr + '>' + m(s.goods) + '</td><td ' + tdr + '>' + m(s.cost) + '</td><td ' + tdr + '>' + m(s.ship) + '</td><td ' + tdr + '><b>' + m(s.cost + s.ship) + '</b></td><td ' + tdr + ' ><b style="color:#237804">' + m(s.profit) + '</b>' + (s.bad ? '<div style="color:#ad2102;font-size:12px">' + s.bad + ' 張沒設批發價未算</div>' : '') + '</td><td ' + tdr + '>' + m(s.dlv) + (s.dn ? '<div style="font-size:12px;color:#999">送 ' + s.dn + ' 單</div>' : '') + '</td><td ' + tdr + '><b style="color:#237804">' + m(s.profit + s.dlv) + '</b></td></tr>'; }).join('') + '</table></div>' : '') +
+    (dayKeys.length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">代送明細（員工送到客人家）</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>日期</th>' + (sales ? '' : '<th ' + th + '>配送員</th>') + '<th ' + th + '>單數</th><th ' + th + '>送幾件</th><th ' + th + '>代送費</th></tr>' +
+      dayKeys.map(function (k) { var x = days[k]; return '<tr><td ' + td + '>' + esc(x.day) + '</td>' + (sales ? '' : '<td ' + td + '>' + esc(x.staff + ' ' + (R.names[x.staff] || '')) + '</td>') + '<td ' + tdr + '>' + x.n + '</td><td ' + tdr + '>' + x.qty + '</td><td ' + tdr + '>' + m(x.fee) + '</td></tr>'; }).join('') + '</table></div>' : '') +
+    (sold.length ? '<div class="card" style="overflow-x:auto"><div style="font-weight:700;margin-bottom:6px">訂單明細</div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th ' + th + '>日期</th><th ' + th + '>訂單售價</th><th ' + th + '>給工廠商品成本</th><th ' + th + '>運費</th><th ' + th + '>利潤</th><th ' + th + '>明細</th></tr>' +
+      sold.map(function (o) {
+        return '<tr><td ' + td + '>' + esc(o.day || o.time.slice(0, 10)) + '</td><td ' + tdr + '>' + m(o.goods) + '</td><td ' + tdr + '>' + m(o.cost) + '</td><td ' + tdr + '>' + m(o.ship) + '<div style="font-size:12px;color:#999">' + (o.way === '自取' ? '自取' : o.qty + ' 件') + '</div></td><td ' + tdr + '><b style="color:#237804">' + (o.profit == null ? '未算' : m(o.profit)) + '</b></td>' +
+          '<td ' + td + ' ><div>' + esc(o.name) + '　' + esc(o.account) + (sales ? '' : '　' + esc(o.staff + ' ' + (R.names[o.staff] || ''))) + '</div><div class="hint">' + o.items.map(esc).join('、') + '</div><div class="hint">' + esc(o.id) + '　' + esc(o.pay) + '　' + (o.shipped ? '已出貨 ' + esc(o.shipped) : esc(o.status)) + (o.extra ? '　客人另付手續費／運費 ' + m(o.extra) : '') + (o.dlvBy ? '　由 ' + esc(o.dlvBy + ' ' + (R.names[o.dlvBy] || '')) + ' 代送（' + esc(o.county || '縣市不明') + '，每件 ' + m(o.dlvPer) + '）' : '') + '</div></td></tr>';
+      }).join('') + '</table></div>' : (dayKeys.length ? '' : '<div class="card hint">這個條件下沒有訂單。</div>'));
   if ($('rCode')) $('rCode').onchange = function () { A.rcode = this.value; A.report = null; renderReport(); };
   $('rMonth').onchange = function () { A.rmonth = this.value; renderReport(); };
 }
