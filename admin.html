@@ -4,7 +4,7 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>943貓砂官網｜後台</title>
+<title>222官網｜後台</title>
 <style>
   :root{--o:#ee4d2d;--ol:#fff4f1;--bd:#e8e8e8;--mu:#757575;--ok:#26aa99}
   *{box-sizing:border-box}
@@ -61,7 +61,7 @@
 </head>
 <body>
 <div id="demo" class="demo" style="display:none">預覽模式：資料是假的。<a href="index.html">回前台</a></div>
-<header><button class="ghost" id="menuBtn" style="background:transparent;color:#fff;border-color:#fff;padding:6px 10px">☰ 功能</button><h1>943官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
+<header><button class="ghost" id="menuBtn" style="background:transparent;color:#fff;border-color:#fff;padding:6px 10px">☰ 功能</button><h1 id="hTitle">222官網 後台</h1><button class="ghost" id="reload" style="display:none">重新整理</button></header>
 <main>
   <div class="card" id="login">
     <div style="margin-bottom:8px">後台登入</div>
@@ -159,7 +159,7 @@ function call(fn, args) {
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
 var OWNER_TABS = ['G', 'Y', 'F', 'H', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
 function render() {
-  var d = A.data;
+  var d = A.data; applyTitle();
   var live0 = d.pending.filter(function (o) { return !o.cancelled; });
   var groups = { ready: live0.filter(function (o) { return o.canShip; }), check: live0.filter(function (o) { return !o.canShip && o.check; }), wait: live0.filter(function (o) { return !o.canShip && !o.check; }), shipped: d.shipped,
     req: d.pending.filter(function (o) { return o.cancelled || activeReq(o); }) };
@@ -330,14 +330,14 @@ function renderSettings() {
   };
 }
 // 給員工貼到 LINE 聊天室的通知文字（手動貼上送出不算推播額度）
+var MSG_DEF = { msgWait: '{姓名} 你好，訂單 {訂單編號} 還沒收到匯款資料喔。匯款 ${金額} 後，直接在這裡回覆帳號末5碼就可以，我們收到就安排出貨。', msgLast5: '{姓名} 你好，訂單 {訂單編號} 已收到你回報的末5碼 {末5碼}，我們對帳後就安排出貨。', msgPaid: '{姓名} 你好，訂單 {訂單編號} 已收到你的款項 ${金額}，預計 {出貨日} 出貨，出貨時再通知你。謝謝！', msgCod: '{姓名} 你好，訂單 {訂單編號} 已收到，預計 {出貨日} 出貨，出貨時再通知你。\n收貨時請準備 ${金額} 交給司機。', msgShip: '{姓名} 你好，訂單 {訂單編號} 今天已經交給貨運，一般 1 到 2 個工作天送達，偏遠地區會多 1 到 2 天。\n有問題直接在這裡留言就可以。', msgShipCod: '{姓名} 你好，訂單 {訂單編號} 今天已經交給貨運，一般 1 到 2 個工作天送達，偏遠地區會多 1 到 2 天。\n收貨時請準備 ${金額} 交給司機。\n有問題直接在這裡留言就可以。' };
 function noticeText(o) {
-  var who = String(o.name || '').replace(/^9/, ''), head = who + ' 你好，訂單 ' + o.id;
-  if (o.shipped) return head + ' 今天已經交給貨運，一般 1 到 2 個工作天送達，偏遠地區會多 1 到 2 天。' + (o.pay === '貨到付款' ? '\n收貨時請準備 $' + o.amount + ' 交給司機。' : '') + '\n有問題直接在這裡留言就可以。';
-  if (o.pay === '貨到付款') return head + ' 已收到，預計 ' + o.date + ' 出貨，出貨時再通知你。\n收貨時請準備 $' + o.amount + ' 交給司機。';
-  if (o.status === '已收款') return head + ' 已收到你的款項 $' + o.amount + '，預計 ' + o.date + ' 出貨，出貨時再通知你。謝謝！';
-  if (o.last5) return head + ' 已收到你回報的末5碼 ' + o.last5 + '，我們對帳後就安排出貨。';
-  return head + ' 還沒收到匯款資料喔。匯款 $' + o.amount + ' 後，直接在這裡回覆帳號末5碼就可以，我們收到就安排出貨。';
+  var k = o.shipped ? (o.pay === '貨到付款' ? 'msgShipCod' : 'msgShip') : o.pay === '貨到付款' ? 'msgCod' : o.status === '已收款' ? 'msgPaid' : o.last5 ? 'msgLast5' : 'msgWait';
+  var t = ((A.data && A.data.texts) || {})[k] || MSG_DEF[k], v = { '姓名': String(o.name || '').replace(/^9/, ''), '訂單編號': o.id, '金額': o.amount, '出貨日': o.date || '', '末5碼': o.last5 || '' };
+  return t.replace(/\{(姓名|訂單編號|金額|出貨日|末5碼)\}/g, function (m, x) { return v[x]; });
 }
+function applyTitle() { var t = (A.data && A.data.texts && A.data.texts.adminTitle) || ''; if (t) { $('hTitle').textContent = t; document.title = t; try { localStorage.setItem('at943', t); } catch (e) { } } }
+try { var at0 = localStorage.getItem('at943'); if (at0) { document.getElementById('hTitle').textContent = at0; document.title = at0; } } catch (e) { }
 // ---- 回購名單 ----
 function renderRebuy() {
   if (!A.rebuy) {
@@ -778,7 +778,7 @@ function renderTexts() {
         '<span id="lgPrev" style="min-width:56px;height:56px;border-radius:6px;background:#ee4d2d;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-size:12px;padding:4px">' + (t.value ? '<img src="' + esc(t.value) + '" style="height:100%;background:#fff;border-radius:4px">' : '無') + '</span>' +
         '<label class="ghost" style="display:inline-block;border:1px solid #ee4d2d;color:#ee4d2d;padding:8px 12px;border-radius:2px;cursor:pointer;font-size:14px">上傳 logo 圖<input type="file" accept="image/*" id="lgFile" style="display:none"></label>' +
         '<button class="ghost" id="lgDel" type="button">移除圖片</button></div><textarea data-k="logoImg" style="display:none">' + esc(t.value) + '</textarea><div class="hint">會自動裁掉白邊、縮小。正方形的圖顯示成圓形標誌；橫的長條 logo（已經有店名）會整條顯示，旁邊的店名字就不再重複顯示。存檔後前台約 5 分鐘內更新。</div></div>';
-      return '<div class="tx"><label>' + esc(t.label) + '</label><textarea rows="' + (/^faq/.test(t.key) ? 5 : t.value.length > 30 ? 2 : 1) + '" data-k="' + esc(t.key) + '">' + esc(t.value) + '</textarea></div>';
+      return '<div class="tx"><label>' + esc(t.label) + '</label><textarea rows="' + (/^faq/.test(t.key) ? 5 : /^msg/.test(t.key) ? 3 : t.value.length > 30 ? 2 : 1) + '" data-k="' + esc(t.key) + '">' + esc(t.value) + '</textarea></div>';
     }).join('') + '<div class="act"><button id="txSave">儲存</button><button class="ghost" id="txReset">全部還原成預設</button></div></div>';
   $('txSave').onclick = function () { saveTexts(false); };
   var lgSet = function (v) { document.querySelector('#list textarea[data-k=logoImg]').value = v; $('lgPrev').innerHTML = v ? '<img src="' + v + '" style="height:100%;background:#fff;border-radius:4px">' : '無'; };
@@ -814,7 +814,7 @@ function saveTexts(reset) {
   if (reset) A.texts.forEach(function (t) { o[t.key] = t.def; });
   else [].forEach.call(document.querySelectorAll('#list textarea'), function (el) { o[el.dataset.k] = el.dataset.k === 'logoImg' ? el.value.trim() : /^faq/.test(el.dataset.k) ? el.value.replace(/\r/g, '').trim() : el.value.replace(/[\r\n]+/g, ' ').trim(); });
   var b = $('txSave'); b.disabled = true;
-  call('adminSaveTexts', [A.pw, o]).then(function (t) { A.texts = t; renderTexts(); toast(reset ? '已還原成預設文字' : '已儲存，前台約 5 分鐘內更新'); })
+  call('adminSaveTexts', [A.pw, o]).then(function (t) { A.texts = t; if (A.data) { A.data.texts = A.data.texts || {}; t.forEach(function (x) { if (/^(adminTitle|orderHead|msg)/.test(x.key)) A.data.texts[x.key] = x.value; }); applyTitle(); } renderTexts(); toast(reset ? '已還原成預設文字' : '已儲存，前台約 5 分鐘內更新'); })
     .catch(function (e) { b.disabled = false; toast(String(e)); });
 }
 function load() {
