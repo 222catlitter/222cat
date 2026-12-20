@@ -146,7 +146,7 @@
   <section class="card">
     <div class="ttl" data-t="oldTitle">舊客快速訂購</div>
     <div class="search">
-      <input id="q" data-tp="accountPlaceholder" placeholder="請輸入蝦皮帳號" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+      <input id="q" data-tp="accountPlaceholder" placeholder="請輸入蝦皮帳號或姓名" autocomplete="off" autocapitalize="off" enterkeyhint="search">
       <input id="qn" data-tp="keyPlaceholder" placeholder="手機末 3 碼（蝦皮舊客填收件人姓名）" autocomplete="off" style="display:none">
       <button class="btn" id="qBtn">帶入</button>
     </div>
@@ -174,7 +174,7 @@
 
     <div class="card addr" style="margin-top:10px">
       <div class="ttl" style="margin-bottom:4px">📍 收件資料</div>
-      <div class="lbl">蝦皮帳號 <span class="req">*</span>（下次輸入帳號就能直接帶入）</div><input id="account" autocomplete="off" autocapitalize="off">
+      <div class="lbl">蝦皮帳號或姓名 <span class="req">*</span>（下次輸入就能直接帶入）</div><input id="account" autocomplete="off" autocapitalize="off">
       <div class="lbl">收件人姓名 <span class="req">*</span></div><input id="name" autocomplete="name">
       <div class="lbl">手機號碼 <span class="req">*</span></div><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx">
       <div class="hint" id="phoneHint" style="display:none;color:#ee4d2d">上次留的是蝦皮轉接電話，官網出貨打不通，請填你的手機號碼。</div>
@@ -231,7 +231,7 @@
 <div class="sheet" id="qo"><div class="panel" style="padding-bottom:20px">
   <div class="top"><button class="x" onclick="$('qo').classList.remove('on')">‹</button><h2>查訂單</h2><span style="width:32px"></span></div>
   <div class="card" style="margin-top:10px">
-    <div class="lbl">蝦皮帳號</div><input id="qoAcc" autocomplete="off" autocapitalize="off">
+    <div class="lbl">蝦皮帳號或姓名</div><input id="qoAcc" autocomplete="off" autocapitalize="off">
     <div class="lbl">下單時留的手機末 3 碼</div><input id="qoKey" inputmode="numeric" maxlength="3" autocomplete="off">
     <button class="btn" id="qoBtn" style="width:100%;margin-top:10px" onclick="queryOrders()">查詢</button>
     <div class="hint" id="qoMsg">只查得到在官網下的訂單。</div>
@@ -250,7 +250,7 @@ function post(fn, args) {
     .then(function (r) { return r.json(); })
     .then(function (j) { if (!j.ok) throw j.error; return j.data; }, function (e) { throw (e && e.message) || '連線失敗，請再試一次'; });
 }
-var TEXT_DEFAULTS = {"logoImg": "", "keyPlaceholder": "手機末 3 碼（蝦皮舊客填收件人姓名）", "logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
+var TEXT_DEFAULTS = {"logoImg": "", "keyPlaceholder": "手機末 3 碼", "logo": "943", "shopName": "943貓砂工廠直營", "tagline": "工廠出貨・全台免運・匯款／貨到付款", "badge1": "工廠直營", "badge2": "全館免運", "notice": "", "oldTitle": "舊客快速訂購", "oldHint": "輸入蝦皮帳號，自動帶入上次的收件資料、備註和品項數量。第一次訂購也請填帳號，下單後會幫你記住。", "accountPlaceholder": "請輸入蝦皮帳號", "namePlaceholder": "收件人姓名", "remarkLabel": "配送備註（例：管理室代收、有人收貨、幾點後配送）", "transferHint": "送出訂單後，匯款完成再回來填帳號末5碼。", "codHint": "貨到付款每張訂單加收 $30，貨到時請將款項交給司機。", "lineTitle": "加入 943 官方 LINE", "lineHint": "出貨通知、訂單問題和優惠活動都在這裡。", "lineButton": "加入官方 LINE 好友"};
 var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '', texts: TEXT_DEFAULTS };
 
 // ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
@@ -284,7 +284,7 @@ var DEMO = {
       bank: { bankName: '（範例）台灣銀行 004', account: '000-00-000000-0', holder: '943貓砂' }, products: prods };
   },
   lookupCustomer: function (q) {
-    if (!q.account || q.account.length < 3) return { found: false, message: '請輸入蝦皮帳號' };
+    if (!q.account || q.account.length < 2) return { found: false, message: '請輸入蝦皮帳號或姓名' };
     if (!q.name) return { found: false, message: '請輸入手機末 3 碼（蝦皮舊客填收件人姓名）' };
     if (/new/i.test(q.account)) return { found: false, isNew: true, message: '這個帳號還沒有訂購紀錄。這次下單後會幫你記住，下次輸入帳號就直接帶入。' };
     return { found: true, name: /^\d+$/.test(q.name) ? '範例客人' : q.name, phone: '0912345678', address: '406臺中市北屯區範例路一段100號5樓', remark: '無上樓管理室代收', items: [{ code: '礦(量)', qty: 3 }, { code: '20松', qty: 1 }], lastDate: '2026/12/10' };
@@ -510,7 +510,7 @@ function switchStaff(code) {
 function lookup() {
   var acc = $('q').value.trim(), nm = $('qn').value.trim();
   if (/\*/.test(acc) && S.realAcc) acc = S.realAcc;
-  if (!acc) return toast('請輸入蝦皮帳號');
+  if (!acc) return toast('請輸入蝦皮帳號或姓名');
   if (S.requireName && !nm) return toast('請輸入手機末 3 碼（蝦皮舊客填收件人姓名）');
   var b = $('qBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
   api('lookupCustomer', { account: acc, key: nm, name: nm, lu: S.lu || '', staff: S.linkStaff || '' }).then(function (r) {
@@ -634,7 +634,7 @@ function submit() {
     remark: $('remark').value.trim(), email: $('email').value.trim(), payment: S.payment, items: cartItems(), coupon: S.coupon || '', staff: S.staff || '', lu: S.lu || '', pickup: S.pickup || '' };
   if (/\*/.test(o.account) && S.realAcc) o.account = S.realAcc;
   if (!o.account && S.lu) { o.account = 'line' + S.lu.slice(1, 11); $('account').value = o.account; } // 用 LINE 登入的新客人沒有蝦皮帳號，自動給一個
-  if (!o.account) return toast('請填寫蝦皮帳號');
+  if (!o.account) return toast('請填寫蝦皮帳號或姓名');
   if (!o.name) return toast('請填寫收件人姓名');
   if (!/^0\d{8,9}$/.test(o.phone.replace(/[\s-]/g, ''))) return toast('請填寫正確的手機號碼');
   if (o.address.length < 8 && !o.pickup) return toast('請填寫完整地址');
@@ -707,7 +707,7 @@ function openQO() {
 }
 function queryOrders() {
   var acc = $('qoAcc').value.trim(), key = $('qoKey').value.trim();
-  if (!acc) return toast('請輸入蝦皮帳號');
+  if (!acc) return toast('請輸入蝦皮帳號或姓名');
   if (!/^\d{3}$/.test(key)) return toast('請輸入手機末 3 碼');
   var b = $('qoBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
   api('queryOrders', { account: acc, key: key }).then(function (r) {
