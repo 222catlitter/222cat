@@ -70,7 +70,7 @@
     <div class="hint" style="margin-top:8px">密碼連錯 5 次會鎖定 15 分鐘。</div>
   </div>
   <div id="app" style="display:none">
-    <nav class="tabs"><div class="close" id="menuClose">✕ 關閉</div><div class="grp"><i>📦</i>訂單管理</div><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><div class="grp"><i>🛍️</i>商品管理</div><button data-t="goods" id="tabG">商品</button><button data-t="pages" id="tabY">商品頁設定</button><button data-t="pickups" id="tabZ">自取點</button><div class="grp"><i>📣</i>行銷活動</div><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><div class="grp"><i>👥</i>人員與業績</div><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><div class="grp"><i>⚙️</i>設定</div><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></nav>
+    <nav class="tabs"><div class="close" id="menuClose">✕ 關閉</div><div class="grp"><i>📦</i>訂單管理</div><button data-t="ready" class="on" id="tabR">可出貨</button><button data-t="check" id="tabK">待對帳</button><button data-t="wait" id="tabW">待匯款</button><button data-t="shipped" id="tabS">已出貨</button><button data-t="req" id="tabQ">申請／取消</button><button data-t="precheck" id="tabE">出貨前檢查</button><div class="grp"><i>🛍️</i>商品管理</div><button data-t="goods" id="tabG">商品</button><button data-t="pages" id="tabY">商品頁設定</button><button data-t="pickups" id="tabZ">自取點</button><div class="grp"><i>📣</i>行銷活動</div><button data-t="coupons" id="tabC">優惠券</button><button data-t="promo" id="tabM">促銷</button><button data-t="rebuy" id="tabB">回購</button><div class="grp"><i>👥</i>人員與業績</div><button data-t="report" id="tabP">業績</button><button data-t="staff" id="tabF">員工</button><button data-t="watch" id="tabH">接客紀錄</button><div class="grp"><i>⚙️</i>設定</div><button data-t="texts" id="tabT">網站文字</button><button data-t="settings" id="tabX">匯款設定</button><button data-t="accounts" id="tabA">帳號</button><button data-t="log" id="tabL">紀錄</button></nav>
     <div id="list"></div>
   </div>
 </main>
@@ -127,6 +127,18 @@ function call(fn, args) {
       if (fn === 'adminStaffReport') return ok({ code: args[1] || '', names: { P001: '小陳' }, toolOk: true, shipPer: 70, shipMulti: 50, dlv: [{ day: '2026/12/19', month: '2026/12', who: 'P001', pieces: 2, name: '李明德', addr: '912屏東縣內埔鄉…', county: '屏東縣', per: 40, fee: 80, site: false, self: false }], rows: [
         { id: '261219WDEMO789', staff: 'P001', day: '2026/12/19', time: '2026/12/19 11:50', month: '2026/12', shipped: '', status: '貨到付款', pay: '貨到付款', account: 'stf1', name: '周小姐', items: ['台灣松木砂 20公斤 x 2（出貨工具 松 40公斤 × 10）'], qty: 2, paid: 630, extra: 30, goods: 600, cost: 400, ship: 100, profit: 100, missing: [], dlvBy: '' },
         { id: '261120WDEMO111', staff: 'P001', time: '2026/11/20 09:10', month: '2026/11', shipped: '2026/11/21 09:00', status: '已出貨', pay: '匯款', account: 'stf2', name: '吳先生', items: ['5號無塵砂 20公斤 x 1（批發 650）'], qty: 1, paid: 760, extra: 0, goods: 760, cost: 650, ship: 70, profit: 40, missing: [] }] });
+      if (fn === 'adminSaveWatchSet') return ok({ custDays: Number(args[1].custDays), protectDays: Number(args[1].protectDays), mail: true });
+      if (fn === 'adminWatchMail') return ok({ mail: args[1] !== false, sent: args[1] === 'test' });
+      if (fn === 'adminWatch') return ok({ from: '2026/11/20', to: '2026/12/20', set: { custDays: 360, protectDays: 90, mail: true }, toolOk: true, masterOk: true, months: ['2026/07', '2026/08', '2026/09', '2026/10', '2026/11', '2026/12'],
+        staff: [{ code: 'P001', name: '柏', orders: 6, amt: 4200, kg: 240, newCust: 2, took: 1, tookAmt: 760, lost: 0, blocked: 2, cancel: 1, cancelNo: 1, silent: 3, suspect: 1, proxy: 1, price: 1 }, { code: 'P004', name: '阿翔', orders: 3, amt: 1900, kg: 120, newCust: 1, took: 0, tookAmt: 0, lost: 1, blocked: 0, cancel: 0, cancelNo: 0, silent: 8, suspect: 0, proxy: 0, price: 0 }],
+        take: [{ time: '12/18 10:20', id: '261218WDEMO001', acc: 's52029', name: '鄭先生', owner: 'P004 阿翔', staff: 'P001 柏', code: 'P001', amt: 760, status: '已出貨' }],
+        blocked: [{ time: '12/17 21:03', acc: 'cat888', owner: 'P004 阿翔', staff: 'P001 柏', code: 'P001', why: '保護期內' }, { time: '12/15 09:11', acc: 'mimi77', owner: 'P004 阿翔', staff: 'P001 柏', code: 'P001', why: '沒勾可以接' }],
+        suspect: [{ time: '12/16 14:00', id: '261216WDEMO002', acc: 'newcat01', name: '林小姐', staff: 'P001 柏', code: 'P001', amt: 538, old: [{ acc: 'lin0912', owner: 'P004 阿翔', last: '2026/10/02', by: '電話' }] }],
+        proxy: [{ kind: '同一台手機／電腦，3 個不同帳號', key: '', n: 3, staff: 'P001 柏', code: 'P001', accs: ['aa1', 'bb2', 'cc3'], orders: [{ time: '12/19 20:01', id: '261219WDEMO003', acc: 'aa1', name: '王先生', amt: 538 }, { time: '12/19 20:06', id: '261219WDEMO004', acc: 'bb2', name: '陳小姐', amt: 269 }, { time: '12/19 20:10', id: '261219WDEMO005', acc: 'cc3', name: '張先生', amt: 760 }] }],
+        silent: [{ code: 'P004', staff: 'P004 阿翔', acc: 'oldcat5', name: '吳小姐', last: '2026/09/01', due: '2026/10/20', late: 61, lastKg: 40 }], silentTotal: 11,
+        cancels: [{ time: '12/01 11:00', id: '261201WDEMO006', acc: 'zz9', name: '黃先生', staff: 'P001 柏', code: 'P001', amt: 1076, result: '沒有再下單' }],
+        prices: [{ time: '12/10 09:00', who: 'p001（柏）', staff: 'P001 柏', code: 'P001', detail: '20松 官網價→259、自取 20松 官網價→239' }],
+        kg: [{ code: 'P001', staff: 'P001 柏', m: [{ tool: 800, web: 0 }, { tool: 760, web: 0 }, { tool: 900, web: 0 }, { tool: 820, web: 0 }, { tool: 860, web: 60 }, { tool: 400, web: 240 }] }] });
       if (fn === 'adminGetPickups' || fn === 'adminSavePickups') { if (fn === 'adminSavePickups') demoSet('k943', args[1]); return ok(demoGet('k943', [])); }
       if (fn === 'adminPrecheck' || fn === 'adminTestOrders' || fn === 'adminItemMap') return ok([]);
       if (fn === 'adminDeleteTests') return ok({ deleted: [], left: [] });
@@ -145,7 +157,7 @@ function call(fn, args) {
 }
 
 function stClass(s) { return s === '已收款' ? 'paid' : s === '待匯款' ? 'wait' : s === '貨到付款' ? 'cod' : 'rep'; }
-var OWNER_TABS = ['G', 'Y', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
+var OWNER_TABS = ['G', 'Y', 'F', 'H', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'];
 function render() {
   var d = A.data;
   var live0 = d.pending.filter(function (o) { return !o.cancelled; });
@@ -158,7 +170,7 @@ function render() {
   $('tabF').style.display = owner || sales ? '' : 'none'; $('tabF').textContent = sales ? '我的售價' : '員工'; $('tabE').style.display = sales ? 'none' : '';
   var selfRep = sales || (!owner && !!(d.me && d.me.staff));
   $('tabP').style.display = owner || selfRep ? '' : 'none'; $('tabP').textContent = selfRep ? '我的業績' : '業績';
-  ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'Y', 'F', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
+  ['R', 'K', 'W', 'S', 'Q', 'E', 'P', 'G', 'Y', 'F', 'H', 'Z', 'C', 'M', 'B', 'T', 'X', 'A', 'L'].forEach(function (k) { var b = $('tab' + k); b.classList.toggle('on', b.dataset.t === A.tab); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs .grp'), function (g) { var n = g.nextElementSibling, any = false; while (n && n.tagName === 'BUTTON') { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; } g.style.display = any ? '' : 'none'; });
   if (A.tab === 'report') return renderReport();
   if (A.tab === 'settings') return renderSettings();
@@ -171,6 +183,7 @@ function render() {
   if (A.tab === 'pages') return renderPages();
   if (A.tab === 'coupons') return renderCoupons();
   if (A.tab === 'staff') return renderStaff();
+  if (A.tab === 'watch') return renderWatch();
   if (A.tab === 'pickups') return renderPickups();
   if (A.tab === 'precheck') return renderPrecheck();
   var sn = d.staffNames || {}, codes = Object.keys(sn);
@@ -413,12 +426,13 @@ function renderStaff() {
   var sales = A.data.me && A.data.me.role === '業務';
   if (!A.staff) {
     $('list').innerHTML = '<div class="card hint">讀取中…</div>';
-    call('adminGetStaff', [A.pw]).then(function (t) { A.staff = t.staff; A.sprods = t.products; A.toolOk = t.toolOk !== false; A.mine = !!t.mine; if (A.tab === 'staff') renderStaff(); }).catch(function (e) { toast(String(e)); });
+    call('adminGetStaff', [A.pw]).then(function (t) { A.staff = t.staff; A.sprods = t.products; A.wset = t.set || A.wset; A.toolOk = t.toolOk !== false; A.mine = !!t.mine; if (A.tab === 'staff') renderStaff(); }).catch(function (e) { toast(String(e)); });
     return;
   }
   var m = function (n) { return '$' + Number(n || 0).toLocaleString(); };
   $('list').innerHTML = (A.mine ? '<div class="card hint">這是你的專屬連結和售價。客人從你的連結下單會看到這裡的價格。<b style="width:auto">宅配售價不能低於「批發價＋工廠運費」，自取售價不能低於批發價</b>，不然會虧錢。批發價由公司在出貨工具設定。</div>'
-      : '<div class="card hint"><b style="width:auto">人員以出貨工具為準：</b>新增、改名、停用請到出貨工具的「人員」做，這裡會自動帶入（約 10 分鐘）。這裡只設定 Email、備註和每個人賣給客人的價格。<br>每個商品旁邊會顯示這個人的批發價（出貨工具）和工廠寄貨運費（這是業務付給工廠的成本，不會加到客人身上）；售價低於成本會擋下來。打勾「可自己改售價」的人，用業務帳號登入後可以自己改。</div>') +
+      : '<div class="card hint"><b style="width:auto">人員以出貨工具為準：</b>新增、改名、停用請到出貨工具的「人員」做，這裡會自動帶入（約 10 分鐘）。要用到的功能再打勾，欄位才會出現。' +
+        '<details style="margin-top:6px"><summary style="cursor:pointer;color:#ee4d2d">舊客天數與保護期（全部業務共用）</summary><div class="g"><div><label>公司 943 舊客只讀最近幾天（0＝全部）</label><input id="wsC" type="number" min="0" value="' + esc((A.wset || {}).custDays == null ? 360 : A.wset.custDays) + '"></div><div><label>保護期：客人幾天內跟原本的業務買過，別人不能接（0＝不保護）</label><input id="wsP" type="number" min="0" value="' + esc((A.wset || {}).protectDays == null ? 90 : A.wset.protectDays) + '"></div><div><label>&nbsp;</label><button class="ghost" id="wsSave">儲存天數</button></div></div><div class="hint">改 943 天數後會馬上重新整理客戶主檔，大約要等 1 分鐘。</div></details></div>') +
     (A.toolOk === false ? '<div class="card hint" style="color:#ad2102">讀不到出貨工具的人員和批發價，請通知我檢查。</div>' : '') +
     A.staff.map(function (f, i) {
       var link = f.code ? staffLink(f.code) : '', np = Object.keys(f.prices || {}).length + Object.keys(f.pick || {}).length;
@@ -426,15 +440,24 @@ function renderStaff() {
       return '<div class="card sf' + (f.on === false ? ' off' : '') + '" data-code="' + esc(f.code) + '"><div class="top"><span class="id">' + esc(f.code + ' ' + (f.name || '')) + '</span>' + (f.role ? '<span class="st">' + esc(f.role) + '</span>' : '') + '<span class="st">' + (f.orders || 0) + ' 張單　' + m(f.amount) + '</span>' +
         (A.mine ? '' : '<label class="sw" style="margin-left:auto"><input type="checkbox" data-k="on"' + (f.on === false ? '' : ' checked') + '>官網啟用</label>') + '</div>' +
         (f.notInTool ? '<div class="row" style="color:#ad2102">出貨工具沒有這個人員，連結已停用。要繼續用請先到出貨工具新增 ' + esc(f.code) + '。</div>' : f.toolOn === false ? '<div class="row" style="color:#999">出貨工具裡是「停用」，連結已停用。</div>' : '') +
-        (A.mine ? '' : '<div class="g">' + fld('Email（有新訂單會通知他，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '', '', 'wide') +
-          '<div><label>&nbsp;</label><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label></div>' +
-          fld('訂單副本試算表連結（可空白。填了以後，這位業務的官網訂單會抄一份到那份試算表的新分頁「官網訂單」）', 'mirror', f.mirror || '', '', 'wide') +
-          fld('舊客資料分頁（可空白。填那份試算表裡他原本記訂單的分頁名稱，裡面的客人在官網輸入帳號就能帶入舊資料，並算他的客人）', 'custTab', f.custTab || '', '', 'wide') +
-          '</div><div class="f takebox" style="margin-top:8px"><label>可以接別人的客人（客人從他的連結進來下單時，下面有勾的來源才會算他的業績、用他的價格；沒勾的來源，客人還是算原本的人。全新的客人不用勾，本來就算他的）</label>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px 14px">' + [['943', '公司直營的客人（943 舊客、官網直營）']].concat(A.staff.filter(function (x) { return x.code !== f.code; }).map(function (x) { return [x.code, x.code + ' ' + (x.name || '') + ' 的客人']; })).map(function (o) {
-            return '<label class="sw" style="font-weight:400"><input type="checkbox" data-take="' + esc(o[0]) + '"' + ((f.take || []).indexOf(o[0]) >= 0 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
-          }).join('') + '</div></div>' +
-          (f.mirror ? '<div class="hint" style="margin-top:4px">副本只是紀錄，出貨以官網後台為準；每次出貨、取消和每小時會整頁重抄一次，請不要在那個分頁改資料。' + (f.mirrorErr ? '<br><span style="color:#ad2102">上次抄寫失敗：' + esc(f.mirrorErr) + '</span>' : '') + '</div>' : '')) +
+        (A.mine ? '' : (function () {
+          var takeOpts = [['943', '943 舊客'], ['WEB', '官網直營的客人']].concat(A.staff.filter(function (x) { return x.code !== f.code; }).map(function (x) { return [x.code, x.code + ' ' + (x.name || '')]; }));
+          var takeNow = takeOpts.filter(function (o) { return (f.take || []).indexOf(o[0]) >= 0; }).map(function (o) { return o[1]; }).join('、') || '都不能接';
+          var hasM = !!f.mirror, cust = f.cust || [], hasC = cust.length > 0;
+          return '<div class="g">' + fld('Email（新訂單通知，可空白）', 'email', f.email || '') + fld('備註（客人看不到）', 'note', f.note || '') + '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px"><label class="sw"><input type="checkbox" data-k="selfEdit"' + (f.selfEdit ? ' checked' : '') + '>可自己改售價</label>' +
+            '<label class="sw"><input type="checkbox" data-tg="mir"' + (hasM ? ' checked' : '') + '>訂單抄一份到他的試算表</label>' +
+            '<label class="sw"><input type="checkbox" data-tg="cust"' + (hasC ? ' checked' : '') + '>有舊客資料</label></div>' +
+            '<div class="f tg-mir" style="margin-top:8px' + (hasM ? '' : ';display:none') + '"><label>他的試算表連結（官網訂單會抄到裡面的新分頁「官網訂單」，只是紀錄，請不要在那個分頁改資料）</label><input data-m="mirror" value="' + esc(f.mirror || '') + '" placeholder="https://docs.google.com/spreadsheets/d/…">' +
+            (f.mirrorErr ? '<div class="hint" style="color:#ad2102">上次抄寫失敗：' + esc(f.mirrorErr) + '</div>' : '') + '</div>' +
+            '<div class="f tg-cust" style="margin-top:8px' + (hasC ? '' : ';display:none') + '"><label>舊客資料分頁（他原本記訂單的分頁，裡面的客人在官網輸入帳號就能帶入舊資料，並算他的客人。連結空白＝用上面那份試算表）</label><div class="crows">' +
+            (hasC ? cust : [{ tab: '', days: 360, link: '' }]).map(custRow).join('') + '</div><button class="ghost" data-cadd="1" style="margin-top:6px">＋ 再加一個分頁</button></div>' +
+            '<details class="takebox" style="margin-top:8px"><summary style="cursor:pointer">可以接誰的客人：<span style="color:#ee4d2d">' + esc(takeNow) + '</span></summary><div class="hint" style="margin:4px 0">客人從他的連結進來下單時，有勾的來源才算他的業績、用他的價格；沒勾的還是算原本的人。全新的客人本來就算他的。</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px 14px">' + takeOpts.map(function (o) {
+              return '<label class="sw" style="font-weight:400"><input type="checkbox" data-take="' + esc(o[0]) + '"' + ((f.take || []).indexOf(o[0]) >= 0 ? ' checked' : '') + '>' + esc(o[1]) + '</label>';
+            }).join('') + '</div></details>' +
+            '<details style="margin-top:6px"><summary style="cursor:pointer">他自己的電話、地址' + (f.self ? '（已填）' : '（沒填）') + '</summary><div class="hint" style="margin:4px 0">抓「代客下單」用：訂單的收件電話或地址跟這裡一樣，就會出現在「接客紀錄」。可以填好幾個，用逗號分開。</div><input data-m="self" value="' + esc(f.self || '') + '" placeholder="0912345678，台中市西屯區某某路 1 號"></details>';
+        })()) +
         (link && !f.notInTool ? '<div class="row" style="word-break:break-all"><b>連結</b>' + esc(link) + '</div>' : '') +
         '<details' + (A.mine ? ' open' : '') + ' style="margin-top:8px"><summary style="cursor:pointer;color:#ee4d2d">售價（已設定 ' + np + ' 項）　工廠運費 1 件 ' + m(f.ship) + '（業務的成本，客人不用付）</summary>' +
         (canEdit ? '' : '<div class="hint">老闆還沒開放你自己改售價，要改請找老闆。</div>') +
@@ -453,14 +476,33 @@ function renderStaff() {
     }).join('') + (A.mine && !(A.staff[0] || {}).selfEdit ? '' : '<div class="savebar"><button id="fSave">' + (A.mine ? '儲存我的售價' : '儲存') + '</button></div>');
   [].forEach.call(document.querySelectorAll('[data-frep]'), function (b) { b.onclick = function () { A.rcode = b.dataset.frep; A.report = null; A.tab = 'report'; render(); window.scrollTo(0, 0); }; });
   if ($('fSave')) $('fSave').onclick = saveStaff;
+  [].forEach.call(document.querySelectorAll('[data-tg]'), function (el) { el.onchange = function () { var box = el.closest('.sf').querySelector('.tg-' + el.dataset.tg); if (box) box.style.display = el.checked ? '' : 'none'; }; });
+  $('list').onclick = function (ev) {
+    var t = ev.target; if (!t || !t.dataset) return;
+    if (t.dataset.cadd) { t.parentNode.querySelector('.crows').insertAdjacentHTML('beforeend', custRow({ tab: '', days: 360, link: '' })); }
+    if (t.dataset.cdel) { var rows = t.closest('.crows'); if (rows.querySelectorAll('.crow').length > 1) t.closest('.crow').remove(); else { [].forEach.call(t.closest('.crow').querySelectorAll('input'), function (i) { i.value = i.dataset.c === 'days' ? 360 : ''; }); } }
+  };
+  if ($('wsSave')) $('wsSave').onclick = function () {
+    $('wsSave').disabled = true; toast('儲存中，改 943 天數要等大約 1 分鐘…');
+    call('adminSaveWatchSet', [A.pw, { custDays: Number($('wsC').value), protectDays: Number($('wsP').value) }]).then(function (t) { A.wset = t; $('wsSave').disabled = false; toast('已儲存'); }).catch(function (e) { $('wsSave').disabled = false; toast(String(e)); });
+  };
   [].forEach.call(document.querySelectorAll('[data-flink]'), function (b) { b.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.flink).then(function () { toast('已複製連結'); }, function () { toast('複製失敗，請手動選取連結'); }); }; });
   [].forEach.call(document.querySelectorAll('[data-fqr]'), function (b) { b.onclick = function () { window.open('https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=20&data=' + encodeURIComponent(b.dataset.fqr), '_blank'); }; });
 }
+function custRow(c) {
+  return '<div class="crow" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><input data-c="tab" style="flex:2;min-width:140px" placeholder="分頁名稱（整個複製貼上）" value="' + esc(c.tab || '') + '"><span class="hint">讀最近</span><input data-c="days" type="number" min="0" style="width:74px" value="' + esc(c.days == null ? 360 : c.days) + '"><span class="hint">天</span><input data-c="link" style="flex:2;min-width:140px" placeholder="另一份試算表的連結（可空白）" value="' + esc(c.link || '') + '"><button class="ghost" data-cdel="1" style="padding:4px 10px">✕</button></div>';
+}
 function readStaff() {
   return [].map.call(document.querySelectorAll('.sf'), function (card, i) {
-    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, mirror: old.mirror || '', custTab: old.custTab || '', take: old.take || [], prices: {}, pick: {} };
+    var old = A.staff[i] || {}, o = { code: old.code, name: old.name, on: old.on !== false, note: old.note || '', email: old.email || '', selfEdit: !!old.selfEdit, mirror: old.mirror || '', cust: old.cust || [], self: old.self || '', take: old.take || [], prices: {}, pick: {} };
     [].forEach.call(card.querySelectorAll('[data-k]'), function (el) { o[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
-    if (card.querySelector('.takebox')) o.take = [].map.call(card.querySelectorAll('[data-take]:checked'), function (el) { return el.dataset.take; });
+    if (card.querySelector('.takebox')) {
+      o.take = [].map.call(card.querySelectorAll('[data-take]:checked'), function (el) { return el.dataset.take; });
+      var tg = function (k) { var el = card.querySelector('[data-tg="' + k + '"]'); return !!el && el.checked; };
+      o.mirror = tg('mir') ? card.querySelector('[data-m="mirror"]').value.trim() : '';
+      o.self = card.querySelector('[data-m="self"]').value.trim();
+      o.cust = tg('cust') ? [].map.call(card.querySelectorAll('.crow'), function (r) { return { tab: r.querySelector('[data-c="tab"]').value.trim(), days: r.querySelector('[data-c="days"]').value === '' ? 360 : Number(r.querySelector('[data-c="days"]').value), link: r.querySelector('[data-c="link"]').value.trim() }; }).filter(function (c) { return c.tab; }) : [];
+    }
     [].forEach.call(card.querySelectorAll('[data-p]'), function (el) { if (Number(el.value) > 0) o.prices[el.dataset.p] = Number(el.value); });
     [].forEach.call(card.querySelectorAll('[data-q]'), function (el) { if (Number(el.value) > 0) o.pick[el.dataset.q] = Number(el.value); });
     return o;
@@ -471,10 +513,51 @@ function saveStaff() {
   if (!A.mine) list = list.filter(function (f) { return !f.notInTool || Object.keys(f.prices).length || f.email || f.note; });
   $('fSave').disabled = true;
   call('adminSaveStaff', [A.pw, list]).then(function (t) {
-    A.staff = t.staff; A.sprods = t.products;
+    A.staff = t.staff; A.sprods = t.products; A.wset = t.set || A.wset;
     if (!A.mine) { A.data.staffNames = {}; t.staff.forEach(function (f) { A.data.staffNames[f.code] = f.name; }); }
     renderStaff(); toast('已儲存，連結和價格約 5 分鐘內生效');
   }).catch(function (e) { $('fSave').disabled = false; toast(String(e)); });
+}
+// ---- 接客紀錄（業務監控）----
+function wDate(off) { var d = new Date(Date.now() + off * 864e5), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function loadWatch() {
+  A.watch = null; renderWatch();
+  call('adminWatch', [A.pw, A.wFrom, A.wTo]).then(function (t) { A.watch = t; if (A.tab === 'watch') renderWatch(); }).catch(function (e) { A.watch = { err: String(e) }; if (A.tab === 'watch') renderWatch(); });
+}
+function renderWatch() {
+  if (!A.wFrom) { A.wFrom = wDate(-30); A.wTo = wDate(0); }
+  var head = '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input type="date" id="wF" style="width:auto" value="' + esc(A.wFrom) + '"><span>～</span><input type="date" id="wT" style="width:auto" value="' + esc(A.wTo) + '"><button id="wGo">查詢</button><button class="ghost" data-wq="7">最近 7 天</button><button class="ghost" data-wq="30">最近 30 天</button><button class="ghost" data-wq="m">上個月</button></div>';
+  if (A.watch === undefined) { $('list').innerHTML = head + '</div>'; return loadWatch(); }
+  if (!A.watch) { $('list').innerHTML = head + '</div><div class="card hint">讀取中，大約 10 秒…</div>'; return; }
+  var d = A.watch;
+  if (d.err) { $('list').innerHTML = head + '</div><div class="card hint" style="color:#ad2102">' + esc(d.err) + '</div>'; bindWatch(); return; }
+  var m = function (n) { return '$' + Number(n || 0).toLocaleString(); }, td = function (v, r) { return '<td style="padding:4px 6px;' + (r ? 'text-align:right;' : '') + 'white-space:nowrap">' + v + '</td>'; };
+  var red = function (n) { return n ? '<b style="color:#ad2102;width:auto">' + n + '</b>' : '0'; };
+  var tbl = function (heads, rows) { return '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>' + heads.map(function (h) { return '<th style="text-align:left;padding:4px 6px;white-space:nowrap;border-bottom:1px solid #eee">' + h + '</th>'; }).join('') + '</tr>' + rows.join('') + '</table></div>'; };
+  var sec = function (title, n, hint, body, open) { return '<details class="card"' + (open && n ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">' + title + '（' + n + '）</summary><div class="hint" style="margin:6px 0">' + hint + '</div>' + (n ? body : '<div class="hint">這段期間沒有。</div>') + '</details>'; };
+  var html = head + '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px"><label class="sw"><input type="checkbox" id="wMail"' + (d.set && d.set.mail === false ? '' : ' checked') + '>每週一、每月 1 號早上 9 點寄摘要信給我</label><button class="ghost" id="wTest">現在試寄一封</button></div></div>';
+  html += '<div class="card"><div style="font-weight:700;margin-bottom:6px">每位業務（' + esc(d.from) + '～' + esc(d.to) + '）</div>' + tbl(['業務', '官網訂單', '金額', '新客', '接別人的', '客人被接走', '被擋下', '沉默客人', '疑似換帳號', '疑似代客下單', '取消／沒再買', '改價'],
+    d.staff.map(function (p) { return '<tr>' + td(esc(p.code + ' ' + p.name)) + td(p.orders) + td(m(p.amt)) + td(p.newCust) + td(red(p.took) + (p.took ? '（' + m(p.tookAmt) + '）' : '')) + td(p.lost) + td(red(p.blocked)) + td(red(p.silent)) + td(red(p.suspect)) + td(red(p.proxy)) + td(p.cancel + '／' + red(p.cancelNo)) + td(p.price) + '</tr>'; })) + '<div class="hint" style="margin-top:6px">紅字是值得點開下面明細看的地方，不代表一定有問題。</div></div>';
+  html += sec('接走別人客人的訂單', d.take.length, '客人原本是別人的（或公司直營的），這張單算到另一位業務身上。你有勾「可以接」才會發生。', tbl(['時間', '帳號', '姓名', '原本是誰的', '這張算誰', '金額', '狀態', '訂單編號'], d.take.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.acc)) + td(esc(o.name)) + td(esc(o.owner)) + td('<b style="width:auto">' + esc(o.staff) + '</b>') + td(m(o.amt)) + td(esc(o.status)) + td(esc(o.id)) + '</tr>'; })), true);
+  html += sec('被擋下的嘗試', d.blocked.length, '別人的客人點了這位業務的連結，但你沒勾可以接、或還在保護期，系統沒有算給他。同一個客人、同一位業務 6 小時內只記一次。', tbl(['時間', '帳號', '原本是誰的', '想接的業務', '原因'], d.blocked.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.acc)) + td(esc(o.owner)) + td('<b style="width:auto">' + esc(o.staff) + '</b>') + td(esc(o.why)) + '</tr>'; })), true);
+  html += sec('疑似舊客換新帳號', d.suspect.length, '這個帳號第一次下單算新客，但電話或地址跟別人名下的舊客一樣。可能是業務叫客人換帳號來繞過歸屬。' + (d.masterOk ? '' : '（客戶主檔讀不到，只比對了官網訂單）'), tbl(['時間', '新帳號', '姓名', '算誰的', '金額', '跟哪個舊客一樣'], d.suspect.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.acc)) + td(esc(o.name)) + td('<b style="width:auto">' + esc(o.staff) + '</b>') + td(m(o.amt)) + '<td style="padding:4px 6px">' + o.old.map(function (h) { return esc(h.acc + '（' + h.owner + '，' + h.by + '相同，最近 ' + h.last + '）'); }).join('<br>') + '</td></tr>'; })), true);
+  html += sec('疑似代客下單', d.proxy.length, '同一台手機或電腦、同一支電話、同一個地址，在 90 天內用了 3 個以上不同帳號下單；或收件電話、地址就是業務自己的（要先在員工頁填他的電話地址）。裝置代碼從這一版才開始記，清除瀏覽器資料就會換新代碼。', d.proxy.map(function (g) { return '<div style="border-top:1px solid #f0f0f0;padding:6px 0"><b style="width:auto">' + esc(g.kind) + '</b>　' + esc(g.staff) + (g.key ? '<div class="hint">' + esc(g.key) + '</div>' : '') + tbl(['時間', '帳號', '姓名', '金額', '訂單編號'], g.orders.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.acc)) + td(esc(o.name)) + td(m(o.amt)) + td(esc(o.id)) + '</tr>'; })) + '</div>'; }).join(''), true);
+  html += sec('該回購卻沒動靜的業務客人', d.silentTotal, '業務名下的客人，照以前的用量 14 天前就該用完了，但官網和他的訂單分頁都沒有新訂單。某位業務突然很多，可能是私下賣沒有記錄。只列超過 14～180 天的。', tbl(['業務', '帳號', '姓名', '最近下單', '預估用完', '超過幾天', '上次公斤'], d.silent.map(function (o) { return '<tr>' + td(esc(o.staff)) + td(esc(o.acc)) + td(esc(o.name)) + td(esc(o.last)) + td(esc(o.due)) + td(o.late) + td(esc(o.lastKg)) + '</tr>'; })));
+  html += sec('取消的訂單', d.cancels.length, '取消以後 14 天內同一個帳號有沒有再下單。某位業務「沒有再下單」特別多，可能是取消後轉成私下交易。', tbl(['時間', '帳號', '姓名', '業務', '金額', '後來', '訂單編號'], d.cancels.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.acc)) + td(esc(o.name)) + td(esc(o.staff)) + td(m(o.amt)) + td(o.result === '沒有再下單' ? '<b style="color:#ad2102;width:auto">沒有再下單</b>' : esc(o.result)) + td(esc(o.id)) + '</tr>'; })));
+  html += sec('改售價紀錄', d.prices.length, '誰在什麼時候把哪個商品的售價從多少改成多少。', tbl(['時間', '誰改的', '業務', '改了什麼'], d.prices.map(function (o) { return '<tr>' + td(esc(o.time)) + td(esc(o.who)) + td(esc(o.staff)) + '<td style="padding:4px 6px">' + esc(o.detail) + '</td></tr>'; })));
+  html += '<details class="card"><summary style="cursor:pointer;font-weight:700">每月拿貨量對照（公斤）</summary><div class="hint" style="margin:6px 0">「面交拿貨」是他在出貨工具登記、自己拿去賣的量（不經過官網）；「官網賣出」是客人從他的連結下單、工廠出貨的量。面交拿貨一直增加、官網卻沒有跟著動，代表他主要還是私下賣。' + (d.toolOk ? '' : '<span style="color:#ad2102">（讀不到出貨工具的面交訂單）</span>') + '</div>' +
+    tbl(['業務'].concat(d.months.map(function (x) { return esc(x) + '<br><span style="font-weight:400">面交／官網</span>'; })), d.kg.map(function (r) { return '<tr>' + td(esc(r.staff)) + r.m.map(function (x) { return td(x.tool + '／' + x.web); }).join('') + '</tr>'; })) + '</details>';
+  $('list').innerHTML = html; bindWatch();
+}
+function bindWatch() {
+  $('wGo').onclick = function () { A.wFrom = $('wF').value; A.wTo = $('wT').value; loadWatch(); };
+  [].forEach.call(document.querySelectorAll('[data-wq]'), function (b) { b.onclick = function () {
+    if (b.dataset.wq === 'm') { var n = new Date(), a = new Date(n.getFullYear(), n.getMonth() - 1, 1), z = new Date(n.getFullYear(), n.getMonth(), 0), p = function (x) { return (x < 10 ? '0' : '') + x; }, f = function (x) { return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()); }; A.wFrom = f(a); A.wTo = f(z); }
+    else { A.wFrom = wDate(-Number(b.dataset.wq)); A.wTo = wDate(0); }
+    loadWatch();
+  }; });
+  if ($('wMail')) $('wMail').onchange = function () { call('adminWatchMail', [A.pw, $('wMail').checked]).then(function (t) { if (A.watch && A.watch.set) A.watch.set.mail = t.mail; toast(t.mail ? '已開啟摘要信' : '已關閉摘要信'); }).catch(function (e) { toast(String(e)); }); };
+  if ($('wTest')) $('wTest').onclick = function () { $('wTest').disabled = true; call('adminWatchMail', [A.pw, 'test']).then(function () { $('wTest').disabled = false; toast('已寄出，請看信箱'); }).catch(function (e) { $('wTest').disabled = false; toast(String(e)); }); };
 }
 // ---- 自取點 ----
 function renderPickups() {

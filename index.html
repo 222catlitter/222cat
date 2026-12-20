@@ -254,6 +254,7 @@ var TEXT_DEFAULTS = {"logoImg": "", "keyPlaceholder": "手機末 3 碼（蝦皮�
 var S = { products: [], cart: {}, cat: '', bank: null, codFee: 30, requireName: true, lineUrl: '', texts: TEXT_DEFAULTS };
 
 // ---- 後端呼叫（正式：Apps Script；預覽：假資料）----
+function devId() { try { var k = 'dv943', v = localStorage.getItem(k); if (!v) { v = ''; for (var i = 0; i < 16; i++) v += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); localStorage.setItem(k, v); } return v; } catch (e) { return ''; } }
 function api(fn, arg) {
   return new Promise(function (ok, bad) {
     if (IS_GAS) { google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(e.message || e); })[fn](arg); return; }
@@ -639,6 +640,7 @@ function submit() {
   if (o.address.length < 8 && !o.pickup) return toast('請填寫完整地址');
   if (!o.payment) return toast('請選擇付款方式');
   var b = $('submitBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> 送出中，約 5 秒';
+  o.link = S.linkStaff || ''; o.dev = devId();
   api('submitOrder', o).then(function (r) {
     b.disabled = false; b.textContent = '送出訂單';
     if (r.repriced) { switchStaff(r.staff).then(function () { toast('已換成這個帳號的專屬價格，請確認金額後再送出一次'); }); return; }
